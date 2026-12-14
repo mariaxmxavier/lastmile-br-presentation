@@ -1,6 +1,6 @@
 # ADR 0001: Presentation stack
 
-Status: Proposed (needs human decision D-01) · Date: 2026-12-14
+Status: Accepted (D-01 APPROVED 2026-12-14) · Date: 2026-12-14
 
 ## Context
 
@@ -12,15 +12,15 @@ Status: Proposed (needs human decision D-01) · Date: 2026-12-14
 
 ## Decision
 
-Default: Open Slide + React + inline SVG + CSS keyframes + native SlideTransition/MorphElement. No new deps.
+Base: Open Slide + React + inline SVG + CSS keyframes + native SlideTransition/MorphElement.
 
-Exception path: add `@remotion/player` (and optionally `motion`) only if the human approves D-01, with React version pinned to match and Remotion licence checked. Do not import my-video into my-deck.
+Dependency exception (D-01, approved because the spec mandates it): `@remotion/player` and `motion` are allowed in my-deck. Conditions before install: React version pinned to match, Remotion company-use terms and the motion licence read and recorded in THIRD_PARTY_LICENSES.md. Do not import my-video into my-deck. No other new dependency.
 
 ## Consequences
 
-+ Honors the repo hard rule; offline, small surface.
-- Spec §07.1/§15.3 not met unless exception approved; richer timelines must be done in CSS/SVG.
++ Spec §07.1/§15.3 can be met.
+- Larger dependency surface; licence check is a precondition; deck must still run offline.
 
 ## Verification
 
-AC16 (package.json diff), AC15 (reduced motion), BUILD.
+AC16 (package.json diff limited to the exception), AC15 (reduced motion), BUILD.

@@ -2,7 +2,9 @@
 
 Scope: every skill or tool named in discovery reports D09 (Oxide, RTK, Caveman, context-mode), D10 (presentation stack and licences) and D14 (contribution and agent tooling footprint). Split into two groups: tools used to build LastMile (the app and research repos) and tools used for the presentation.
 
-Evidence sources: `lastmile-br@264e77f`, `lastmile-research@85c5840`, `lastmile-br-presentation@4f82f03`, `mariaxmxavier/oxide@b3ba24160f2a` (remote, read via gh API only). Evidence IDs refer to the discovery reports in `docs/discovery/`.
+Evidence sources: `lastmile-br@264e77f`, `lastmile-research@85c5840` (HEAD now `ac99292`; D16 re-check: no existing file changed since 85c5840, so the 85c5840 records still hold), `lastmile-br-presentation@4f82f03` (deck repo committed at `015a056`, D-08), `anything2explainer@3bb0679f`, `mariaxmxavier/oxide@b3ba24160f2a` (remote, read via gh API only). Evidence IDs refer to the discovery reports in `docs/discovery/` (D01-D16); records are in `registry.yaml`.
+
+Mapping check (M6, D16): Caveman = EV-D09-012 (spec mandate) and EV-D09-013 (OpenSpec rules and config). context-mode = EV-D09-014 (absence). Verified against `registry.yaml`; no change needed for these rows.
 
 Status key (one per row):
 - INSTALLED: present in a repo or on the local machine. Not proof of use.
@@ -167,7 +169,7 @@ Rule for slides: installed is not executed; executed is not verified; RTK number
 
 ## B. Used for the presentation (lastmile-br-presentation)
 
-Note: the presentation repo tracks only `.gitignore` and `README.md` at HEAD 4f82f03 (EV-D12-208). Nothing in the deck has a commit anchor until the repo is committed (human decision).
+Note: at discovery HEAD 4f82f03 the presentation repo tracked only `.gitignore` and `README.md` (EV-D12-208). The repo is now committed at `015a056` (human decision D-08), so deck-side records can pin to that commit.
 
 ### B1. Open Slide (@open-slide/core ^2.6.0) and React 19
 - Name / source: `@open-slide/core`, npm; React ^19.2.8 (my-deck).
@@ -256,14 +258,14 @@ Note: the presentation repo tracks only `.gitignore` and `README.md` at HEAD 4f8
 ### B8. anything2explainer (PolyForm Noncommercial 1.0.0)
 - Name / source: anything2explainer, Copyright 2026 (author named in the LICENSE Required Notice; not reproduced here). PolyForm Noncommercial 1.0.0 with Required Notice.
 - Problem: motion vocabulary and QC thresholds for explainer videos.
-- Why chosen: concepts only. Spec §23 says review licence before reuse, otherwise reimplement from concepts.
+- Why chosen: concepts only (D-04). Spec §23 says review licence before reuse, otherwise reimplement from concepts.
 - Execution method: none. Reference only.
-- Artifact: clone with SKILL.md, LICENSE, README, examples/contrast, examples/rag, CITATION.cff. `reference/`, `template/`, `scripts/` absent.
-- Verification: LICENSE text read; absence of folders checked by Glob.
+- Artifact: local clone at `anything2explainer/` (HEAD 3bb0679f, 215 tracked files, working tree clean) with SKILL.md, LICENSE, README, examples/contrast, examples/rag, CITATION.cff, scripts/, reference/ (11 tracked files) and template/ (62 tracked files, including template/public/fonts/*.ttf and fonts/LICENSE.md). Correction (D16, M7): the earlier 'reference/, template/, scripts/ absent' statement was wrong; all three folders are present. The clone is git-ignored in the deck repo and not redistributed.
+- Verification: LICENSE text read; folder presence re-checked in D16 with Glob and `git ls-files` (read-only).
 - Observed result: SKILL.md documents QC thresholds (main subject at least 170 px; at most 2 sweep-light moments per deck; 30-45 frame holds; subtitle budget).
-- Limitations: no code may be copied. Commercial use needs author authorization; whether an interview submission counts as noncommercial is a human question. Output videos belong to their creators. Fonts under template/public/fonts (absent) are OFL 1.1.
-- Evidence IDs: EV-D10-015, EV-D10-016, EV-D10-017, EV-D10-027.
-- Status: VERIFIED (licence text); reference only, not a dependency.
+- Limitations: no code may be copied. Because template/ and reference/ are present, the AC27 similarity check must cover them. Commercial use needs author authorization; whether an interview submission counts as noncommercial is a human question. Output videos belong to their creators. Fonts under template/public/fonts are OFL 1.1 (present, not redistributed).
+- Evidence IDs: EV-D10-015, EV-D10-016, EV-D10-017 (corrected), EV-D10-027.
+- Status: VERIFIED (licence text; folder presence after correction); reference only, not a dependency.
 
 ### B9. Playwright (QA tool)
 - Name / source: Playwright, required by spec §07.1 and §21 AC24.

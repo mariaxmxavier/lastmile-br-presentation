@@ -2,6 +2,8 @@
 
 Sources: discovery reports D01-D15 (docs/discovery/). Repos: lastmile-br@264e77f (app), lastmile-research@85c5840 (research), lastmile-br-presentation@4f82f03 (deck), mariaxmxavier/lastmile-br-v2@2adc1bb (V2), mariaxmxavier/oxide (tooling). No repo was re-scanned. Every claim points to an EV-ID from the discovery reports. All locators are in the D-reports.
 
+Update 2026-12-14 (F2): research re-baselined to lastmile-research@ac99292 by D16 (EV-D16-001). Rows 5, 8 and 9, X09, X10, X31, R3 and section 3 now reflect D16 and the approved human decisions D-01..D-08. Presentation repo committed at 015a056 (D-08).
+
 Precedence rule: research docs > research data > product specs > evaluation artifacts > executable code > recorded test runs > V2 specs. A research update does not prove that the app implements it.
 
 Classes: IMPLEMENTED, VERIFIED, MEASURED, RESEARCH, SIMULATED, PROPOSED, UNVERIFIED. "unavailable" means no evidence exists. It does not mean zero.
@@ -10,7 +12,7 @@ Classes: IMPLEMENTED, VERIFIED, MEASURED, RESEARCH, SIMULATED, PROPOSED, UNVERIF
 
 ## 1. Capability matrix
 
-Columns: Existing app (lastmile-br@264e77f) | Updated research (lastmile-research@85c5840) | New datasets | Independently evaluated | V2 proposed (lastmile-br-v2@2adc1bb).
+Columns: Existing app (lastmile-br@264e77f) | Updated research (lastmile-research@85c5840, re-baselined to @ac99292 for rows 5, 8, 9) | New datasets | Independently evaluated | V2 proposed (lastmile-br-v2@2adc1bb).
 
 | # | Capability | Existing app | Updated research | New datasets | Independently evaluated | V2 proposed |
 |---|---|---|---|---|---|---|
@@ -18,11 +20,11 @@ Columns: Existing app (lastmile-br@264e77f) | Updated research (lastmile-researc
 | 2 | API contracts (16 ops, 4 OpenAPI 3.1) | IMPLEMENTED (EV-D01-008) | n/a | n/a | Contract/router parity test exists, not run (EV-D12-106) | unavailable |
 | 3 | Route state machine | IMPLEMENTED (EV-D01-016) | n/a | n/a | Unit tests exist, not run (EV-D03-002) | unavailable |
 | 4 | Gamification: fidelidade 8/13, OURO 400 / DIAMANTE 850, ranking 1.0/1.2/1.5 | IMPLEMENTED (EV-D01-017, EV-D01-019) | Research proposes targeted add-on, not fixed (EV-D07-014, PROPOSED) | Synthetic S05 reward rule makes all deliveries eligible, 0.50/1.00/1.50 BRL (EV-D07-013, SIMULATED) | none | Named in V2 README only (EV-D08-004, PROPOSED) |
-| 5 | Courier assistant (LLM) | Qwen3-0.6B in-process; it selects fact IDs and fixed templates render the reply (EV-D02-001, EV-D02-028). Default-on (EV-D01-028) | Golden cases: 10 extraction, 5 retrieval, 5 safety (EV-D06-009) | 20 golden cases, approved 2026-12-14 (VERIFIED approval of expected behaviour only, EV-D07-031) | One "real run" in prose only, UNVERIFIED (EV-D02-033, EV-D03-011). Keyword rules give the same answers as the model (EV-D02-013). Quality metrics unavailable (EV-D02-044) | "AI-powered courier assistance" one-liner (EV-D08-004) |
+| 5 | Courier assistant (LLM) | Qwen3-0.6B in-process; it selects fact IDs and fixed templates render the reply (EV-D02-001, EV-D02-028). Default-on (EV-D01-028) | Golden cases: 10 extraction, 5 retrieval, 5 safety (EV-D06-009) | 20 research golden cases (DS-01, report extraction task, not the app's fact-ID task). Approval recorded 2026-12-14 (EV-D07-031), but the provisional results list them as pending: review status UNVERIFIED (EV-D16-011). App set GS-APP: PROPOSED (D-02) | App: one "real run" in prose only, UNVERIFIED (EV-D02-033, EV-D03-011). Keyword rules can give the same answers as the model (EV-D02-013). App quality metrics unavailable (EV-D02-044) until B01-B03 run on GS-APP (D-07) | "AI-powered courier assistance" one-liner (EV-D08-004) |
 | 6 | "RAG" | No retrieval: no embeddings, no vector index, no retriever (EV-D02-018). It is grounded fact selection | Retrieval cases in golden set (EV-D06-009) | 5 retrieval golden cases | none | unavailable |
 | 7 | Guardrails / PII | Deterministic regex: 2 jailbreak families vs 8 classes in prompt.json (EV-D02-024). PIIMiddleware runtime use UNVERIFIED (EV-D01-029). Last cache shows 2 PII cases failed (EV-D03-007) | Safety golden cases (5) | 5 safety cases | none | unavailable |
-| 8 | AI evaluation (DeepEval, G-Eval, judge) | No eval metrics in repo (EV-D03-015) | DeepEval planned. Numbers F1 0.550, 3/10, 13/20 exist only in uncommitted edits (EV-D06-013, EV-D07-032). G-Eval could not run (EV-D13-024). `.deepeval/` is empty (EV-D06-012) | n/a | UNVERIFIED. No TPR/TNR, kappa or CI (D13) | "AI evaluation" one-liner |
-| 9 | Eval framework L01-L06 | none | none | none | none | PROPOSED in deck spec (EV-D13-021); L05/L06 have no book method |
+| 8 | AI evaluation (DeepEval, G-Eval, judge) | No eval metrics in repo (EV-D03-015) | Provisional DeepEval harness and results now committed (7de7a40..ac99292, EV-D16-001, EV-D16-002). Research pipeline, `llama3.2:3b`, PROVISIONAL: schema 20/20, fixture rules 7/20, extraction exact 3/10, mean field F1 0.550 (n=10), flagged 13/20 (EV-D16-003, EV-D16-004). Deterministic metric, no LLM judge; G-Eval blocked (EV-D16-009). Held-out contaminated (EV-D16-010). Results predate HEAD harness, no generation metadata (EV-D16-012, EV-D16-013) | n/a | App: none yet. Research run is RESEARCH/PROVISIONAL, not EVAL. No TPR/TNR, kappa or CI (D13) | "AI evaluation" one-liner |
+| 9 | Eval framework L01-L06 | none | Research harness covers only the extraction/retrieval/safety fixtures (EV-D16-003) | GS-APP PROPOSED (D-02) | none; harness `evaluation/` planned with B01-B03 (ADR 0004) | PROPOSED in deck spec (EV-D13-021); L05/L06 have no book method |
 | 10 | Delivery dataset (Kaggle-derived) | Pipeline IMPLEMENTED, 12 stages. 378,843 deliveries etc. (EV-D04-005, MEASURED). 28 checks passed (EV-D04-025). Seed 42 (EV-D04-007) | n/a | Processed and synthetic CSVs are git-ignored (EV-D04-028) | Integrity checks only. No distributional validation (D04 G-02) | unavailable |
 | 11 | Synthetic GPS | 2 events per delivery, no trajectory (EV-D04-017) | n/a | 757,686 events (D04) | none | unavailable |
 | 12 | Synthetic chats | Faker pt_BR templates, no LLM (EV-D04-021) | Research: no real dialogue corpus with a usable licence (EV-D05-019) | 378,843 chats (D04) | none | unavailable |
@@ -54,8 +56,8 @@ R = resolution applied under the precedence rule, or a decision escalated to the
 | X06 | Qwen revision c1899de pinned in eval README vs not pinned in code or THIRD_PARTY_LICENSES | EV-D02-031 | Revision is not pinned |
 | X07 | fastapi 0.166.0 vs 0.124.4; uvicorn 0.38.0 vs 0.56.0 | EV-D02-036; D15 | Unresolved dependency drift. Do not cite versions on slides |
 | X08 | README says 5 seed records; seeds have 7/10/3/37 | EV-D01-022 | Data files win. Cite actual counts or omit |
-| X09 | Golden set of 60 cases (prompt doc) vs 20 cases (dated spec, approved) | EV-D13-022 vs EV-D13-023, EV-D06-009 | The committed approved artifact (20) wins over the prompt doc. Present 60 as the original plan only if asked. Candidate confirms |
-| X10 | DeepEval numbers in uncommitted edits vs HEAD spec saying not to claim them | EV-D06-013, EV-D07-032 | HEAD wins and no artifacts exist. Do NOT show F1 0.550 / 3/10 / 13/20 |
+| X09 | Golden set of 60 cases (prompt doc) vs 20 cases (dated spec, approved) | EV-D13-022 vs EV-D13-023, EV-D06-009 | Decided (D-02, 2026-12-14): the 20-case set stays with the research extraction pipeline; the app gets a new set GS-APP. Present 60 as the original plan only if asked |
+| X10 | DeepEval numbers were uncommitted at 85c5840; now committed at ac99292 as provisional | EV-D06-013, EV-D07-032 vs EV-D16-003, EV-D16-004 | Superseded: artefacts now exist. Decided 2026-12-14: show in S11 only as PROVISIONAL, research pipeline, `llama3.2:3b`, different task than the app; held-out contamination as a failure-analysis case. Never app quality or EVAL |
 | X11 | Synthetic reward rule makes all deliveries eligible vs reward-program recommending targeted eligibility | EV-D07-013 vs EV-D07-014 | Research doc outranks research data. Policy = targeted (PROPOSED). The dataset is a simulation artifact that diverges from policy |
 | X12 | 12 MVP variables (variables.md) vs 7 core variables (dataset README) | EV-D07-015 | variables.md (research doc) is authoritative. The dataset implements a subset |
 | X13 | Unproductive time per shift vs per delivery | EV-D07-027 | metrics.md (product spec) wins over the Q11.2 data file. Use "per shift" |
@@ -76,6 +78,7 @@ R = resolution applied under the precedence rule, or a decision escalated to the
 | X28 | ADL scope (backend) vs architecture.mmd (includes frontend) | EV-D12-113 | The ADL governs and the diagram is illustrative. Frontend is ungoverned |
 | X29 | Port 8000 used by both mock_api and the standalone assistant | D15 | Demo uses mock_api only |
 | X30 | SDD ledger BASE 12045c39 ≠ HEAD 264e77f | D11 | The ledger predates HEAD. Do not cite it as HEAD state |
+| X31 | cases.jsonl shows approved x20 vs provisional results "0 approved, 20 pending" | EV-D16-011 | Unresolved. User must confirm before calling the research gold labels human-approved |
 
 ---
 
@@ -83,7 +86,7 @@ R = resolution applied under the precedence rule, or a decision escalated to the
 
 - **Assistant quality:** accuracy, groundedness, fallback rate, latency, tokens, refusal rate (EV-D02-044, EV-D03-015). No fact-selection eval set for the app itself.
 - **Qwen run:** no log, timestamp or raw output for the documented run (EV-D02-033).
-- **Judge validation:** no TPR/TNR, kappa or bootstrap CI (D13). DeepEval raw outputs absent (EV-D06-012).
+- **Judge validation:** no TPR/TNR, kappa or bootstrap CI (D13). Research DeepEval results exist but are provisional with a deterministic metric; no LLM judge ran (EV-D16-009). No per-run generation metadata (EV-D16-012).
 - **Test results:** no full pytest or Vitest pass/fail at HEAD. No CI. No coverage. PII failures last seen in cache, current status unknown.
 - **Architecture fitness tests:** never run (EV-D12-106).
 - **Retention:** no D30 or churn baseline. No sample size, thresholds or budget (EV-D07-018).
@@ -92,7 +95,7 @@ R = resolution applied under the precedence rule, or a decision escalated to the
 - **Synthetic data realism:** no distributional validation vs originals. No hashes for outputs. No lockfile.
 - **Licences:** licences unresolved for Kaggle dataset, UserSim, Cebrap, Delivery Center, iFood portal, Weni, Foxy Burger; Meituan NC; LaDe conflict; anything2explainer PolyForm NC; pele.mjs.
 - **V2:** no architecture, spec, eval plan or relation to v1 (EV-D08-005).
-- **Runtime of the deck stack:** no install, no lockfile. iframe and header behaviour UNVERIFIED (EV-D15-038). Deck files are untracked, so there is no commit anchor (EV-D12-208).
+- **Runtime of the deck stack:** no install, no lockfile. iframe and header behaviour UNVERIFIED (EV-D15-038). Deck files were untracked at 4f82f03 (EV-D12-208); now committed at 015a056 (D-08).
 - **Provenance:** coding-agent models not pinned. Two large commits (740c486, a22b8d4) have no trailer. Share of AI-assisted work is not measured.
 
 ---
@@ -103,7 +106,7 @@ R = resolution applied under the precedence rule, or a decision escalated to the
 |---|---|---|---|
 | R1 | "We use RAG" | High | Say "grounded fact selection over a 3-field snapshot". No retriever exists |
 | R2 | "The LLM answers couriers" | High | Templates render every reply. The model only picks IDs, and keyword rules can produce the same output. Show it as a safety-by-design choice, not as model capability |
-| R3 | Showing DeepEval scores (F1 0.550 etc.) | High | Do not show them: uncommitted, no artifacts. Show the eval method plus the 20 approved cases |
+| R3 | Showing research DeepEval scores (F1 0.550 etc.) as app quality | High | Show only in S11 with labels PROVISIONAL / research pipeline / llama3.2:3b / different task, EV-D16 IDs, contaminated held-out as failure case. Results predate HEAD harness: re-run at ac99292 recommended |
 | R4 | "Tests pass" / test counts as quality | High | Say "265 tests collected; full run not recorded". Run the suite before the interview if allowed |
 | R5 | "Model chose gate_color in a real run" | Medium | Label UNVERIFIED or drop. Commit a log first |
 | R6 | Retention / impact claims (D30 lift) | High | Metric is PROPOSED, baseline unavailable, effect not attributable. Present as experiment design only |
@@ -128,6 +131,7 @@ R = resolution applied under the precedence rule, or a decision escalated to the
 - Domain rules for route states, fidelidade, tiers and ranking are coded (IMPLEMENTED).
 - Kaggle-derived pipeline: 378,843 deliveries; 28/28 integrity checks passed in the recorded run; seed 42 (MEASURED / IMPLEMENTED).
 - Small LLM (Qwen3-0.6B, local) used only to select facts, behind template output and deterministic guardrails (IMPLEMENTED; quality unavailable).
-- 20 human-approved golden cases; research validator and 7 unit tests pass (VERIFIED).
+- Research validator and 7 unit tests pass (VERIFIED). The 20 research golden cases exist; call them human-approved only after EV-D16-011 is confirmed.
+- Research provisional run (llama3.2:3b, research pipeline): extraction exact 3/10, mean field F1 0.550, held-out contaminated (RESEARCH, PROVISIONAL, EV-D16-003, EV-D16-004, EV-D16-010).
 - 32,0% of app couriers (main job) used 2+ apps (SIDRA 10070, MEASURED sample).
 - D30 retention metric is defined as a proposal with explicit unknown-bounds handling (PROPOSED).

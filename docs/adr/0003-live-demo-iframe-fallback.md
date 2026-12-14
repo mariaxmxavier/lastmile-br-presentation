@@ -1,6 +1,6 @@
 # ADR 0003: Live demo, iframe and fallback
 
-Status: Proposed (needs D-03, D-06) · Date: 2026-12-14
+Status: Accepted (D-03, D-06 APPROVED 2026-12-14) · Date: 2026-12-14
 
 ## Context
 
@@ -13,9 +13,9 @@ Status: Proposed (needs D-03, D-06) · Date: 2026-12-14
 ## Decision
 
 1. Real app only in Scene 14.
-2. Primary: separate browser tab (no iframe), simulation console as main surface. iframe only after a recorded header check on the interview laptop.
-3. Fallback ladder, one keypress each: live (API) -> fixture mode -> recorded captures inside the deck (local files).
-4. Demo shows the Qwen mode explicitly chosen in D-06, stated aloud; do not run services/assistant standalone alongside mock_api.
+2. Primary (D-03): iframe in S14, after a recorded header check on the interview laptop.
+3. Fallback ladder, one keypress each: iframe -> new browser tab -> labelled static screenshot inside the deck (local file, labelled as a capture, not live).
+4. Demo runs keyword-only (`LASTMILE_ASSISTANT_QWEN=0`, D-06, ADR 0006), stated aloud; do not run services/assistant standalone alongside mock_api.
 
 ## Consequences
 

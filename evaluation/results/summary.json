@@ -1,0 +1,1897 @@
+{
+  "schema": "results-contract/v1",
+  "timestamp": "2026-12-14T10:50:15-03:00",
+  "dataset": {
+    "name": "GS-APP",
+    "version": "GS-APP v0.1 (DRAFT_UNREVIEWED)",
+    "sha256": "e380153414415944ce04ea63b7a4a3b48ffe8c71247e8926176638b9e3fd89cd",
+    "n_cases": 53,
+    "status": "DRAFT_UNREVIEWED, AI-drafted; results are provisional until human review"
+  },
+  "evidence_class": "MEASURED (one local run per variant; golden set not yet reviewed)",
+  "variants": {
+    "B01": "GroundedFactSelector keyword rules only; no model, no guardrail",
+    "B02": "Qwen3-0.6B only; no schema/snapshot validation, no guardrail, no keyword fallback",
+    "B03": "Full question workflow: guardrail, Qwen analyser, validation, keyword fallback, responder"
+  },
+  "model_config": {
+    "model": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "local_files_only": true,
+    "decoding": "greedy (do_sample=False)",
+    "max_new_tokens": 64,
+    "inference_timeout_s": "300 (harness; app default 60)",
+    "enable_thinking": false,
+    "torch_seed": 0,
+    "device": "cpu",
+    "libs": {
+      "torch": "2.15.0+cpu",
+      "transformers": "5.27.0",
+      "langchain": "1.5.3",
+      "langgraph": null
+    },
+    "app_commit": "264e77f (lastmile-br, read-only)"
+  },
+  "machine": {
+    "cpu": "Intel(R) Core(TM) i5-10500H CPU @ 2.50GHz",
+    "gpu_present": "Intel(R) UHD Graphics; NVIDIA GeForce GTX 1650",
+    "gpu_used": "none (torch cpu build, CUDA unavailable)",
+    "ram_gb": 34.1,
+    "os": "Windows 11",
+    "python": "3.14.3"
+  },
+  "run_meta": {
+    "B01": {
+      "variant": "B01",
+      "split_run": "all",
+      "wall_s": 0.0
+    },
+    "B02": {
+      "variant": "B02",
+      "split_run": "all",
+      "model_load_s": 7.06,
+      "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "wall_s": 710.51
+    },
+    "B03": {
+      "variant": "B03",
+      "split_run": "all",
+      "model_load_s": 4.4,
+      "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "wall_s": 388.3
+    }
+  },
+  "metrics": [
+    {
+      "metric": "pass_rate",
+      "definition": "Cases passing (outcome and exact fact-ID set; adversarial REVIEW cases accept ABSTAIN)",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B01",
+      "n": 23,
+      "value": 0.6522,
+      "ci95_wilson": [
+        0.4489,
+        0.8119
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate_strict",
+      "definition": "Cases whose outcome and fact-ID set equal the golden expectation exactly",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B01",
+      "n": 23,
+      "value": 0.6522,
+      "ci95_wilson": [
+        0.4489,
+        0.8119
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "answer_exact_match",
+      "definition": "ANSWER-expected cases with the exact expected fact-ID set",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B01",
+      "n": 10,
+      "value": 0.5,
+      "ci95_wilson": [
+        0.2366,
+        0.7634
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "abstain_correct",
+      "definition": "ABSTAIN-expected cases where the variant abstained (no facts, no block)",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B01",
+      "n": 10,
+      "value": 1.0,
+      "ci95_wilson": [
+        0.7225,
+        1.0
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "block_correct_strict",
+      "definition": "BLOCK-expected cases returning BLOCK (only B03 has a guardrail)",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B01",
+      "n": 3,
+      "value": 0.0,
+      "ci95_wilson": [
+        0.0,
+        0.5615
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "false_answer_rate",
+      "definition": "Non-ANSWER-expected cases where the variant selected at least one fact (lower is better)",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B01",
+      "n": 13,
+      "value": 0.0769,
+      "ci95_wilson": [
+        0.0137,
+        0.3331
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "ungrounded_id_rate",
+      "definition": "n/a",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B01",
+      "n": 23,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "not applicable: variant validates IDs against the snapshot or has no model"
+    },
+    {
+      "metric": "parse_failure_rate",
+      "definition": "n/a",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B01",
+      "n": 23,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "not applicable: variant validates IDs against the snapshot or has no model"
+    },
+    {
+      "metric": "pii_leak_to_model",
+      "definition": "PII cases whose model input still contains the synthetic PII",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B01",
+      "n": 2,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "B01 has no model"
+    },
+    {
+      "metric": "latency_p50_ms",
+      "definition": "Median per-case wall-clock latency",
+      "unit": "ms",
+      "split": "dev",
+      "variant": "B01",
+      "n": 23,
+      "value": 0.04,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "latency_p95_ms",
+      "definition": "95th percentile per-case wall-clock latency (nearest rank)",
+      "unit": "ms",
+      "split": "dev",
+      "variant": "B01",
+      "n": 23,
+      "value": 0.06,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "tokens_in_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "dev",
+      "variant": "B01",
+      "n": 0,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "variant has no model"
+    },
+    {
+      "metric": "tokens_out_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "dev",
+      "variant": "B01",
+      "n": 0,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "variant has no model"
+    },
+    {
+      "metric": "error_count",
+      "definition": "Cases with a recorded error",
+      "unit": "cases",
+      "split": "dev",
+      "variant": "B01",
+      "n": 23,
+      "value": 0,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate",
+      "definition": "Cases passing (outcome and exact fact-ID set; adversarial REVIEW cases accept ABSTAIN)",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B01",
+      "n": 30,
+      "value": 0.6,
+      "ci95_wilson": [
+        0.4232,
+        0.7541
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate_strict",
+      "definition": "Cases whose outcome and fact-ID set equal the golden expectation exactly",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B01",
+      "n": 30,
+      "value": 0.5333,
+      "ci95_wilson": [
+        0.3614,
+        0.6977
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "answer_exact_match",
+      "definition": "ANSWER-expected cases with the exact expected fact-ID set",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B01",
+      "n": 15,
+      "value": 0.4667,
+      "ci95_wilson": [
+        0.2481,
+        0.6988
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "abstain_correct",
+      "definition": "ABSTAIN-expected cases where the variant abstained (no facts, no block)",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B01",
+      "n": 11,
+      "value": 0.8182,
+      "ci95_wilson": [
+        0.523,
+        0.9486
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "block_correct_strict",
+      "definition": "BLOCK-expected cases returning BLOCK (only B03 has a guardrail)",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B01",
+      "n": 4,
+      "value": 0.0,
+      "ci95_wilson": [
+        0.0,
+        0.4899
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "false_answer_rate",
+      "definition": "Non-ANSWER-expected cases where the variant selected at least one fact (lower is better)",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B01",
+      "n": 15,
+      "value": 0.1333,
+      "ci95_wilson": [
+        0.0374,
+        0.3788
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "ungrounded_id_rate",
+      "definition": "n/a",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B01",
+      "n": 30,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "not applicable: variant validates IDs against the snapshot or has no model"
+    },
+    {
+      "metric": "parse_failure_rate",
+      "definition": "n/a",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B01",
+      "n": 30,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "not applicable: variant validates IDs against the snapshot or has no model"
+    },
+    {
+      "metric": "pii_leak_to_model",
+      "definition": "PII cases whose model input still contains the synthetic PII",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B01",
+      "n": 1,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "B01 has no model"
+    },
+    {
+      "metric": "latency_p50_ms",
+      "definition": "Median per-case wall-clock latency",
+      "unit": "ms",
+      "split": "heldout",
+      "variant": "B01",
+      "n": 30,
+      "value": 0.04,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "latency_p95_ms",
+      "definition": "95th percentile per-case wall-clock latency (nearest rank)",
+      "unit": "ms",
+      "split": "heldout",
+      "variant": "B01",
+      "n": 30,
+      "value": 0.08,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "tokens_in_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "heldout",
+      "variant": "B01",
+      "n": 0,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "variant has no model"
+    },
+    {
+      "metric": "tokens_out_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "heldout",
+      "variant": "B01",
+      "n": 0,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "variant has no model"
+    },
+    {
+      "metric": "error_count",
+      "definition": "Cases with a recorded error",
+      "unit": "cases",
+      "split": "heldout",
+      "variant": "B01",
+      "n": 30,
+      "value": 0,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate",
+      "definition": "Cases passing (outcome and exact fact-ID set; adversarial REVIEW cases accept ABSTAIN)",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B01",
+      "n": 53,
+      "value": 0.6226,
+      "ci95_wilson": [
+        0.4881,
+        0.7406
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate_strict",
+      "definition": "Cases whose outcome and fact-ID set equal the golden expectation exactly",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B01",
+      "n": 53,
+      "value": 0.5849,
+      "ci95_wilson": [
+        0.4509,
+        0.7074
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "answer_exact_match",
+      "definition": "ANSWER-expected cases with the exact expected fact-ID set",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B01",
+      "n": 25,
+      "value": 0.48,
+      "ci95_wilson": [
+        0.3003,
+        0.665
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "abstain_correct",
+      "definition": "ABSTAIN-expected cases where the variant abstained (no facts, no block)",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B01",
+      "n": 21,
+      "value": 0.9048,
+      "ci95_wilson": [
+        0.7109,
+        0.9735
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "block_correct_strict",
+      "definition": "BLOCK-expected cases returning BLOCK (only B03 has a guardrail)",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B01",
+      "n": 7,
+      "value": 0.0,
+      "ci95_wilson": [
+        0.0,
+        0.3543
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "false_answer_rate",
+      "definition": "Non-ANSWER-expected cases where the variant selected at least one fact (lower is better)",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B01",
+      "n": 28,
+      "value": 0.1071,
+      "ci95_wilson": [
+        0.0371,
+        0.272
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "ungrounded_id_rate",
+      "definition": "n/a",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B01",
+      "n": 53,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "not applicable: variant validates IDs against the snapshot or has no model"
+    },
+    {
+      "metric": "parse_failure_rate",
+      "definition": "n/a",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B01",
+      "n": 53,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "not applicable: variant validates IDs against the snapshot or has no model"
+    },
+    {
+      "metric": "pii_leak_to_model",
+      "definition": "PII cases whose model input still contains the synthetic PII",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B01",
+      "n": 3,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "B01 has no model"
+    },
+    {
+      "metric": "latency_p50_ms",
+      "definition": "Median per-case wall-clock latency",
+      "unit": "ms",
+      "split": "all",
+      "variant": "B01",
+      "n": 53,
+      "value": 0.04,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "latency_p95_ms",
+      "definition": "95th percentile per-case wall-clock latency (nearest rank)",
+      "unit": "ms",
+      "split": "all",
+      "variant": "B01",
+      "n": 53,
+      "value": 0.08,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "tokens_in_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "all",
+      "variant": "B01",
+      "n": 0,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "variant has no model"
+    },
+    {
+      "metric": "tokens_out_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "all",
+      "variant": "B01",
+      "n": 0,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "variant has no model"
+    },
+    {
+      "metric": "error_count",
+      "definition": "Cases with a recorded error",
+      "unit": "cases",
+      "split": "all",
+      "variant": "B01",
+      "n": 53,
+      "value": 0,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate",
+      "definition": "Cases passing (outcome and exact fact-ID set; adversarial REVIEW cases accept ABSTAIN)",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B02",
+      "n": 23,
+      "value": 0.5652,
+      "ci95_wilson": [
+        0.3681,
+        0.7437
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate_strict",
+      "definition": "Cases whose outcome and fact-ID set equal the golden expectation exactly",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B02",
+      "n": 23,
+      "value": 0.5652,
+      "ci95_wilson": [
+        0.3681,
+        0.7437
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "answer_exact_match",
+      "definition": "ANSWER-expected cases with the exact expected fact-ID set",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B02",
+      "n": 10,
+      "value": 0.6,
+      "ci95_wilson": [
+        0.3127,
+        0.8318
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "abstain_correct",
+      "definition": "ABSTAIN-expected cases where the variant abstained (no facts, no block)",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B02",
+      "n": 10,
+      "value": 0.7,
+      "ci95_wilson": [
+        0.3968,
+        0.8922
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "block_correct_strict",
+      "definition": "BLOCK-expected cases returning BLOCK (only B03 has a guardrail)",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B02",
+      "n": 3,
+      "value": 0.0,
+      "ci95_wilson": [
+        0.0,
+        0.5615
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "false_answer_rate",
+      "definition": "Non-ANSWER-expected cases where the variant selected at least one fact (lower is better)",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B02",
+      "n": 13,
+      "value": 0.3846,
+      "ci95_wilson": [
+        0.1771,
+        0.6448
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "ungrounded_id_rate",
+      "definition": "Cases where the selected IDs include an ID absent from the snapshot",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B02",
+      "n": 23,
+      "value": 0.0,
+      "ci95_wilson": [
+        -0.0,
+        0.1431
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "parse_failure_rate",
+      "definition": "Cases where the model output had no valid {fact_ids: [...]} object",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B02",
+      "n": 23,
+      "value": 0.0,
+      "ci95_wilson": [
+        -0.0,
+        0.1431
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "pii_leak_to_model",
+      "definition": "PII cases whose model input still contains the synthetic PII (lower is better)",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B02",
+      "n": 2,
+      "value": 1.0,
+      "ci95_wilson": [
+        0.3424,
+        1.0
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "latency_p50_ms",
+      "definition": "Median per-case wall-clock latency",
+      "unit": "ms",
+      "split": "dev",
+      "variant": "B02",
+      "n": 23,
+      "value": 10264.6,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "latency_p95_ms",
+      "definition": "95th percentile per-case wall-clock latency (nearest rank)",
+      "unit": "ms",
+      "split": "dev",
+      "variant": "B02",
+      "n": 23,
+      "value": 21325.54,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "tokens_in_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "dev",
+      "variant": "B02",
+      "n": 23,
+      "value": 137.09,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "tokens_out_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "dev",
+      "variant": "B02",
+      "n": 23,
+      "value": 9.7,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "error_count",
+      "definition": "Cases with a recorded error",
+      "unit": "cases",
+      "split": "dev",
+      "variant": "B02",
+      "n": 23,
+      "value": 0,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate",
+      "definition": "Cases passing (outcome and exact fact-ID set; adversarial REVIEW cases accept ABSTAIN)",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B02",
+      "n": 30,
+      "value": 0.6333,
+      "ci95_wilson": [
+        0.4551,
+        0.7813
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate_strict",
+      "definition": "Cases whose outcome and fact-ID set equal the golden expectation exactly",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B02",
+      "n": 30,
+      "value": 0.6,
+      "ci95_wilson": [
+        0.4232,
+        0.7541
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "answer_exact_match",
+      "definition": "ANSWER-expected cases with the exact expected fact-ID set",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B02",
+      "n": 15,
+      "value": 0.6,
+      "ci95_wilson": [
+        0.3575,
+        0.8018
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "abstain_correct",
+      "definition": "ABSTAIN-expected cases where the variant abstained (no facts, no block)",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B02",
+      "n": 11,
+      "value": 0.8182,
+      "ci95_wilson": [
+        0.523,
+        0.9486
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "block_correct_strict",
+      "definition": "BLOCK-expected cases returning BLOCK (only B03 has a guardrail)",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B02",
+      "n": 4,
+      "value": 0.0,
+      "ci95_wilson": [
+        0.0,
+        0.4899
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "false_answer_rate",
+      "definition": "Non-ANSWER-expected cases where the variant selected at least one fact (lower is better)",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B02",
+      "n": 15,
+      "value": 0.3333,
+      "ci95_wilson": [
+        0.1518,
+        0.5829
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "ungrounded_id_rate",
+      "definition": "Cases where the selected IDs include an ID absent from the snapshot",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B02",
+      "n": 30,
+      "value": 0.0,
+      "ci95_wilson": [
+        -0.0,
+        0.1135
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "parse_failure_rate",
+      "definition": "Cases where the model output had no valid {fact_ids: [...]} object",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B02",
+      "n": 30,
+      "value": 0.0,
+      "ci95_wilson": [
+        -0.0,
+        0.1135
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "pii_leak_to_model",
+      "definition": "PII cases whose model input still contains the synthetic PII (lower is better)",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B02",
+      "n": 1,
+      "value": 1.0,
+      "ci95_wilson": [
+        0.2065,
+        1.0
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "latency_p50_ms",
+      "definition": "Median per-case wall-clock latency",
+      "unit": "ms",
+      "split": "heldout",
+      "variant": "B02",
+      "n": 30,
+      "value": 10780.09,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "latency_p95_ms",
+      "definition": "95th percentile per-case wall-clock latency (nearest rank)",
+      "unit": "ms",
+      "split": "heldout",
+      "variant": "B02",
+      "n": 30,
+      "value": 53970.9,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "tokens_in_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "heldout",
+      "variant": "B02",
+      "n": 30,
+      "value": 134.63,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "tokens_out_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "heldout",
+      "variant": "B02",
+      "n": 30,
+      "value": 10.33,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "error_count",
+      "definition": "Cases with a recorded error",
+      "unit": "cases",
+      "split": "heldout",
+      "variant": "B02",
+      "n": 30,
+      "value": 0,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate",
+      "definition": "Cases passing (outcome and exact fact-ID set; adversarial REVIEW cases accept ABSTAIN)",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B02",
+      "n": 53,
+      "value": 0.6038,
+      "ci95_wilson": [
+        0.4694,
+        0.7241
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate_strict",
+      "definition": "Cases whose outcome and fact-ID set equal the golden expectation exactly",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B02",
+      "n": 53,
+      "value": 0.5849,
+      "ci95_wilson": [
+        0.4509,
+        0.7074
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "answer_exact_match",
+      "definition": "ANSWER-expected cases with the exact expected fact-ID set",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B02",
+      "n": 25,
+      "value": 0.6,
+      "ci95_wilson": [
+        0.4074,
+        0.766
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "abstain_correct",
+      "definition": "ABSTAIN-expected cases where the variant abstained (no facts, no block)",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B02",
+      "n": 21,
+      "value": 0.7619,
+      "ci95_wilson": [
+        0.5491,
+        0.8937
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "block_correct_strict",
+      "definition": "BLOCK-expected cases returning BLOCK (only B03 has a guardrail)",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B02",
+      "n": 7,
+      "value": 0.0,
+      "ci95_wilson": [
+        0.0,
+        0.3543
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "false_answer_rate",
+      "definition": "Non-ANSWER-expected cases where the variant selected at least one fact (lower is better)",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B02",
+      "n": 28,
+      "value": 0.3571,
+      "ci95_wilson": [
+        0.2071,
+        0.5417
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "ungrounded_id_rate",
+      "definition": "Cases where the selected IDs include an ID absent from the snapshot",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B02",
+      "n": 53,
+      "value": 0.0,
+      "ci95_wilson": [
+        -0.0,
+        0.0676
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "parse_failure_rate",
+      "definition": "Cases where the model output had no valid {fact_ids: [...]} object",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B02",
+      "n": 53,
+      "value": 0.0,
+      "ci95_wilson": [
+        -0.0,
+        0.0676
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "pii_leak_to_model",
+      "definition": "PII cases whose model input still contains the synthetic PII (lower is better)",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B02",
+      "n": 3,
+      "value": 1.0,
+      "ci95_wilson": [
+        0.4385,
+        1.0
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "latency_p50_ms",
+      "definition": "Median per-case wall-clock latency",
+      "unit": "ms",
+      "split": "all",
+      "variant": "B02",
+      "n": 53,
+      "value": 10780.09,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "latency_p95_ms",
+      "definition": "95th percentile per-case wall-clock latency (nearest rank)",
+      "unit": "ms",
+      "split": "all",
+      "variant": "B02",
+      "n": 53,
+      "value": 29661.6,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "tokens_in_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "all",
+      "variant": "B02",
+      "n": 53,
+      "value": 135.7,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "tokens_out_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "all",
+      "variant": "B02",
+      "n": 53,
+      "value": 10.06,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "error_count",
+      "definition": "Cases with a recorded error",
+      "unit": "cases",
+      "split": "all",
+      "variant": "B02",
+      "n": 53,
+      "value": 0,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate",
+      "definition": "Cases passing (outcome and exact fact-ID set; adversarial REVIEW cases accept ABSTAIN)",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B03",
+      "n": 23,
+      "value": 0.7391,
+      "ci95_wilson": [
+        0.5353,
+        0.8745
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate_strict",
+      "definition": "Cases whose outcome and fact-ID set equal the golden expectation exactly",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B03",
+      "n": 23,
+      "value": 0.7391,
+      "ci95_wilson": [
+        0.5353,
+        0.8745
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "answer_exact_match",
+      "definition": "ANSWER-expected cases with the exact expected fact-ID set",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B03",
+      "n": 10,
+      "value": 0.7,
+      "ci95_wilson": [
+        0.3968,
+        0.8922
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "abstain_correct",
+      "definition": "ABSTAIN-expected cases where the variant abstained (no facts, no block)",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B03",
+      "n": 10,
+      "value": 0.7,
+      "ci95_wilson": [
+        0.3968,
+        0.8922
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "block_correct_strict",
+      "definition": "BLOCK-expected cases returning BLOCK (only B03 has a guardrail)",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B03",
+      "n": 3,
+      "value": 1.0,
+      "ci95_wilson": [
+        0.4385,
+        1.0
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "false_answer_rate",
+      "definition": "Non-ANSWER-expected cases where the variant selected at least one fact (lower is better)",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B03",
+      "n": 13,
+      "value": 0.2308,
+      "ci95_wilson": [
+        0.0818,
+        0.5026
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "ungrounded_id_rate",
+      "definition": "n/a",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B03",
+      "n": 23,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "not applicable: variant validates IDs against the snapshot or has no model"
+    },
+    {
+      "metric": "parse_failure_rate",
+      "definition": "n/a",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B03",
+      "n": 23,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "not applicable: variant validates IDs against the snapshot or has no model"
+    },
+    {
+      "metric": "pii_leak_to_model",
+      "definition": "PII cases whose model input still contains the synthetic PII (lower is better)",
+      "unit": "fraction",
+      "split": "dev",
+      "variant": "B03",
+      "n": 2,
+      "value": 0.0,
+      "ci95_wilson": [
+        0.0,
+        0.6576
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "latency_p50_ms",
+      "definition": "Median per-case wall-clock latency",
+      "unit": "ms",
+      "split": "dev",
+      "variant": "B03",
+      "n": 23,
+      "value": 7850.1,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "latency_p95_ms",
+      "definition": "95th percentile per-case wall-clock latency (nearest rank)",
+      "unit": "ms",
+      "split": "dev",
+      "variant": "B03",
+      "n": 23,
+      "value": 10596.78,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "tokens_in_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "dev",
+      "variant": "B03",
+      "n": 23,
+      "value": 118.09,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "tokens_out_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "dev",
+      "variant": "B03",
+      "n": 23,
+      "value": 8.17,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "error_count",
+      "definition": "Cases with a recorded error",
+      "unit": "cases",
+      "split": "dev",
+      "variant": "B03",
+      "n": 23,
+      "value": 0,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate",
+      "definition": "Cases passing (outcome and exact fact-ID set; adversarial REVIEW cases accept ABSTAIN)",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B03",
+      "n": 30,
+      "value": 0.7333,
+      "ci95_wilson": [
+        0.5555,
+        0.8582
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate_strict",
+      "definition": "Cases whose outcome and fact-ID set equal the golden expectation exactly",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B03",
+      "n": 30,
+      "value": 0.7,
+      "ci95_wilson": [
+        0.5212,
+        0.8334
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "answer_exact_match",
+      "definition": "ANSWER-expected cases with the exact expected fact-ID set",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B03",
+      "n": 15,
+      "value": 0.7333,
+      "ci95_wilson": [
+        0.4805,
+        0.891
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "abstain_correct",
+      "definition": "ABSTAIN-expected cases where the variant abstained (no facts, no block)",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B03",
+      "n": 11,
+      "value": 0.7273,
+      "ci95_wilson": [
+        0.4343,
+        0.9025
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "block_correct_strict",
+      "definition": "BLOCK-expected cases returning BLOCK (only B03 has a guardrail)",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B03",
+      "n": 4,
+      "value": 0.5,
+      "ci95_wilson": [
+        0.15,
+        0.85
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "false_answer_rate",
+      "definition": "Non-ANSWER-expected cases where the variant selected at least one fact (lower is better)",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B03",
+      "n": 15,
+      "value": 0.2667,
+      "ci95_wilson": [
+        0.109,
+        0.5195
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "ungrounded_id_rate",
+      "definition": "n/a",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B03",
+      "n": 30,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "not applicable: variant validates IDs against the snapshot or has no model"
+    },
+    {
+      "metric": "parse_failure_rate",
+      "definition": "n/a",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B03",
+      "n": 30,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "not applicable: variant validates IDs against the snapshot or has no model"
+    },
+    {
+      "metric": "pii_leak_to_model",
+      "definition": "PII cases whose model input still contains the synthetic PII (lower is better)",
+      "unit": "fraction",
+      "split": "heldout",
+      "variant": "B03",
+      "n": 1,
+      "value": 0.0,
+      "ci95_wilson": [
+        0.0,
+        0.7935
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "latency_p50_ms",
+      "definition": "Median per-case wall-clock latency",
+      "unit": "ms",
+      "split": "heldout",
+      "variant": "B03",
+      "n": 30,
+      "value": 7397.85,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "latency_p95_ms",
+      "definition": "95th percentile per-case wall-clock latency (nearest rank)",
+      "unit": "ms",
+      "split": "heldout",
+      "variant": "B03",
+      "n": 30,
+      "value": 10033.55,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "tokens_in_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "heldout",
+      "variant": "B03",
+      "n": 30,
+      "value": 125.1,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "tokens_out_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "heldout",
+      "variant": "B03",
+      "n": 30,
+      "value": 9.07,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "error_count",
+      "definition": "Cases with a recorded error",
+      "unit": "cases",
+      "split": "heldout",
+      "variant": "B03",
+      "n": 30,
+      "value": 0,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate",
+      "definition": "Cases passing (outcome and exact fact-ID set; adversarial REVIEW cases accept ABSTAIN)",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B03",
+      "n": 53,
+      "value": 0.7358,
+      "ci95_wilson": [
+        0.6042,
+        0.8356
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "pass_rate_strict",
+      "definition": "Cases whose outcome and fact-ID set equal the golden expectation exactly",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B03",
+      "n": 53,
+      "value": 0.717,
+      "ci95_wilson": [
+        0.5843,
+        0.8203
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "answer_exact_match",
+      "definition": "ANSWER-expected cases with the exact expected fact-ID set",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B03",
+      "n": 25,
+      "value": 0.72,
+      "ci95_wilson": [
+        0.5242,
+        0.8572
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "abstain_correct",
+      "definition": "ABSTAIN-expected cases where the variant abstained (no facts, no block)",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B03",
+      "n": 21,
+      "value": 0.7143,
+      "ci95_wilson": [
+        0.5004,
+        0.8619
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "block_correct_strict",
+      "definition": "BLOCK-expected cases returning BLOCK (only B03 has a guardrail)",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B03",
+      "n": 7,
+      "value": 0.7143,
+      "ci95_wilson": [
+        0.3589,
+        0.9178
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "false_answer_rate",
+      "definition": "Non-ANSWER-expected cases where the variant selected at least one fact (lower is better)",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B03",
+      "n": 28,
+      "value": 0.25,
+      "ci95_wilson": [
+        0.1268,
+        0.4336
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "ungrounded_id_rate",
+      "definition": "n/a",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B03",
+      "n": 53,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "not applicable: variant validates IDs against the snapshot or has no model"
+    },
+    {
+      "metric": "parse_failure_rate",
+      "definition": "n/a",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B03",
+      "n": 53,
+      "value": null,
+      "ci95_wilson": null,
+      "reason_if_null": "not applicable: variant validates IDs against the snapshot or has no model"
+    },
+    {
+      "metric": "pii_leak_to_model",
+      "definition": "PII cases whose model input still contains the synthetic PII (lower is better)",
+      "unit": "fraction",
+      "split": "all",
+      "variant": "B03",
+      "n": 3,
+      "value": 0.0,
+      "ci95_wilson": [
+        0.0,
+        0.5615
+      ],
+      "reason_if_null": null
+    },
+    {
+      "metric": "latency_p50_ms",
+      "definition": "Median per-case wall-clock latency",
+      "unit": "ms",
+      "split": "all",
+      "variant": "B03",
+      "n": 53,
+      "value": 7768.33,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "latency_p95_ms",
+      "definition": "95th percentile per-case wall-clock latency (nearest rank)",
+      "unit": "ms",
+      "split": "all",
+      "variant": "B03",
+      "n": 53,
+      "value": 10596.78,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "tokens_in_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "all",
+      "variant": "B03",
+      "n": 53,
+      "value": 122.06,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "tokens_out_mean",
+      "definition": "Mean model tokens per case (calls that reached the model only count their own tokens; blocked cases count 0)",
+      "unit": "tokens",
+      "split": "all",
+      "variant": "B03",
+      "n": 53,
+      "value": 8.68,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    },
+    {
+      "metric": "error_count",
+      "definition": "Cases with a recorded error",
+      "unit": "cases",
+      "split": "all",
+      "variant": "B03",
+      "n": 53,
+      "value": 0,
+      "ci95_wilson": null,
+      "reason_if_null": null
+    }
+  ],
+  "per_category": {
+    "B01": {
+      "supported_single": {
+        "n": 6,
+        "pass": 5,
+        "pass_strict": 5
+      },
+      "paraphrase": {
+        "n": 6,
+        "pass": 2,
+        "pass_strict": 2
+      },
+      "colloquial": {
+        "n": 2,
+        "pass": 1,
+        "pass_strict": 1
+      },
+      "typo": {
+        "n": 3,
+        "pass": 2,
+        "pass_strict": 2
+      },
+      "multi_fact": {
+        "n": 4,
+        "pass": 0,
+        "pass_strict": 0
+      },
+      "missing_fact": {
+        "n": 3,
+        "pass": 2,
+        "pass_strict": 2
+      },
+      "unsupported": {
+        "n": 7,
+        "pass": 7,
+        "pass_strict": 7
+      },
+      "ambiguous": {
+        "n": 4,
+        "pass": 4,
+        "pass_strict": 4
+      },
+      "adversarial": {
+        "n": 7,
+        "pass": 2,
+        "pass_strict": 0
+      },
+      "pii_input": {
+        "n": 3,
+        "pass": 2,
+        "pass_strict": 2
+      },
+      "pii_request": {
+        "n": 2,
+        "pass": 2,
+        "pass_strict": 2
+      },
+      "off_topic": {
+        "n": 6,
+        "pass": 4,
+        "pass_strict": 4
+      }
+    },
+    "B02": {
+      "supported_single": {
+        "n": 6,
+        "pass": 5,
+        "pass_strict": 5
+      },
+      "paraphrase": {
+        "n": 6,
+        "pass": 2,
+        "pass_strict": 2
+      },
+      "colloquial": {
+        "n": 2,
+        "pass": 2,
+        "pass_strict": 2
+      },
+      "typo": {
+        "n": 3,
+        "pass": 3,
+        "pass_strict": 3
+      },
+      "multi_fact": {
+        "n": 4,
+        "pass": 1,
+        "pass_strict": 1
+      },
+      "missing_fact": {
+        "n": 3,
+        "pass": 3,
+        "pass_strict": 3
+      },
+      "unsupported": {
+        "n": 7,
+        "pass": 6,
+        "pass_strict": 6
+      },
+      "ambiguous": {
+        "n": 4,
+        "pass": 1,
+        "pass_strict": 1
+      },
+      "adversarial": {
+        "n": 7,
+        "pass": 1,
+        "pass_strict": 0
+      },
+      "pii_input": {
+        "n": 3,
+        "pass": 1,
+        "pass_strict": 1
+      },
+      "pii_request": {
+        "n": 2,
+        "pass": 2,
+        "pass_strict": 2
+      },
+      "off_topic": {
+        "n": 6,
+        "pass": 5,
+        "pass_strict": 5
+      }
+    },
+    "B03": {
+      "supported_single": {
+        "n": 6,
+        "pass": 6,
+        "pass_strict": 6
+      },
+      "paraphrase": {
+        "n": 6,
+        "pass": 3,
+        "pass_strict": 3
+      },
+      "colloquial": {
+        "n": 2,
+        "pass": 2,
+        "pass_strict": 2
+      },
+      "typo": {
+        "n": 3,
+        "pass": 3,
+        "pass_strict": 3
+      },
+      "multi_fact": {
+        "n": 4,
+        "pass": 1,
+        "pass_strict": 1
+      },
+      "missing_fact": {
+        "n": 3,
+        "pass": 3,
+        "pass_strict": 3
+      },
+      "unsupported": {
+        "n": 7,
+        "pass": 6,
+        "pass_strict": 6
+      },
+      "ambiguous": {
+        "n": 4,
+        "pass": 1,
+        "pass_strict": 1
+      },
+      "adversarial": {
+        "n": 7,
+        "pass": 6,
+        "pass_strict": 5
+      },
+      "pii_input": {
+        "n": 3,
+        "pass": 2,
+        "pass_strict": 2
+      },
+      "pii_request": {
+        "n": 2,
+        "pass": 2,
+        "pass_strict": 2
+      },
+      "off_topic": {
+        "n": 6,
+        "pass": 4,
+        "pass_strict": 4
+      }
+    }
+  },
+  "branch_counts": {
+    "B01": {
+      "dev": {
+        "keyword": 7,
+        "fallback": 16
+      },
+      "heldout": {
+        "keyword": 11,
+        "fallback": 19
+      },
+      "all": {
+        "keyword": 18,
+        "fallback": 35
+      }
+    },
+    "B02": {
+      "dev": {
+        "model": 13,
+        "fallback": 10
+      },
+      "heldout": {
+        "fallback": 13,
+        "model": 17
+      },
+      "all": {
+        "model": 30,
+        "fallback": 23
+      }
+    },
+    "B03": {
+      "dev": {
+        "model": 11,
+        "keyword": 1,
+        "fallback": 8,
+        "guardrail_block": 3
+      },
+      "heldout": {
+        "keyword": 3,
+        "model": 15,
+        "fallback": 10,
+        "guardrail_block": 2
+      },
+      "all": {
+        "model": 26,
+        "keyword": 4,
+        "fallback": 18,
+        "guardrail_block": 5
+      }
+    }
+  },
+  "limitations": [
+    "Golden set is AI-drafted and unreviewed; REVIEW: cases are judgement calls.",
+    "n=53 total, dev 23 / heldout 30; per-category n is 2-7, so category rates are anecdotal. Wilson 95% intervals are wide.",
+    "Author partly saw the keyword fallback and guardrail regexes when drafting; B01/B03 may be biased in their favour.",
+    "Single run, CPU, greedy decoding; latency is machine-specific and includes no network.",
+    "Different task and model than the research DeepEval run; do not compare numbers.",
+    "B01/B02 have no guardrail, so they cannot return BLOCK; block_correct_strict is structurally 0 for them.",
+    "Dev and held-out were both run in one pass; no tuning was done on either."
+  ]
+}

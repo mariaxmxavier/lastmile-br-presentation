@@ -9,9 +9,10 @@ resource: /openspec/changes/presentation-v1/design.md
 
 ## Context
 
-- Presentation repo `lastmile-br-presentation@4f82f03` tracks only `.gitignore` and `README.md` (EV-D12-208). my-deck is an Open Slide scaffold, not installed (EV-D10-001).
+- Presentation repo committed at `lastmile-br-presentation@015a056` (D-08 approved; was 4f82f03 with only `.gitignore` and `README.md`, EV-D12-208). my-deck is an Open Slide scaffold, not installed (EV-D10-001).
+- Research anchor re-baselined from `lastmile-research@85c5840` to `@ac99292` (D16, EV-D16-001). App anchor unchanged: `lastmile-br@264e77f`.
 - Open Slide contract: `slides/<id>/index.tsx` default-exports `Page[]`, `meta`/`notes` exports, 1920x1080, no sibling files (D10). Hard rule: no new deps (EV-D10-004).
-- Spec `docs/prompts/slide_build.md` §07.1/§15.3 asks for Remotion Player + Motion (EV-D10-026). Conflict; see ADR 0001.
+- Spec `docs/prompts/slide_build.md` §07.1/§15.3 asks for Remotion Player + Motion (EV-D10-026). Conflict with the my-deck no-new-deps rule resolved by D-01 (APPROVED 2026-12-14); see ADR 0001.
 - Visual identity source: `lastmile-br@264e77f DESIGN.md`, `frontend/src/ui/tokens.css` (EV-D15-028, EV-D15-032).
 
 ## Goals / Non-Goals
@@ -24,11 +25,12 @@ Non-goals: new product features; editing source repos; public publishing.
 
 | # | Decision | ADR |
 |---|---|---|
-| 1 | Default stack = Open Slide + React + CSS keyframes + inline SVG + native SlideTransition/MorphElement. Remotion Player and Motion only behind an approved dependency exception. | 0001 |
+| 1 | Stack = Open Slide + React + CSS keyframes + inline SVG + native SlideTransition/MorphElement. `@remotion/player` and `motion` allowed by the approved exception D-01 (licence terms read before install). | 0001 |
 | 2 | Evidence registry YAML is the single source of truth; slides reference `EV-*` IDs, never raw numbers without an ID. | 0002 |
-| 3 | Live app only in Scene 14; browser tab or iframe after header check; recorded captures + fixture mode as fallback. | 0003 |
-| 4 | Eval harness lives in `eval/` of this repo, reads LastMile artefacts read-only, writes `eval/results/` with run metadata. | 0004 |
-| 5 | anything2explainer (PolyForm NC 1.0.0) used as concept reference only; reimplement. visual-explainer (MIT) may be referenced with attribution. | 0005 |
+| 3 | Live app only in Scene 14 (D-03): iframe; fallback new tab; then a labelled static screenshot. | 0003 |
+| 4 | Eval harness lives in `evaluation/` of this repo, reads LastMile artefacts read-only, writes `evaluation/results/` with run metadata. App track: GS-APP + B01/B02/B03 (D-02, D-07). Research provisional results are a separate, labelled track (S11). | 0004 |
+| 5 | anything2explainer (PolyForm NC 1.0.0) used as concept reference only (D-04); its `reference/` and `template/` folders exist locally, git-ignored, never redistributed. visual-explainer (MIT) may be referenced with attribution. | 0005 |
+| 6 | Live demo runs keyword-only (`LASTMILE_ASSISTANT_QWEN=0`, D-06). Qwen is shown only through harness results. | 0006 |
 
 ## Evidence model
 
@@ -44,14 +46,17 @@ Rules: missing metric = "indisponível", never 0. Targets labelled "meta", never
 |---|---|---|
 | RAG | grounded fact selection | EV-D02-018 |
 | GPS trajectories | 2 eventos GPS simulados por entrega | EV-D04-017 |
-| DeepEval scores | DeepEval planejado; resultados não verificados | EV-D06-012, EV-D06-013 |
+| DeepEval scores como qualidade do app | resultados PROVISÓRIOS do pipeline de pesquisa (llama3.2:3b, outra tarefa, held-out contaminado) | EV-D16-003, EV-D16-006, EV-D16-010 |
+| LLM judge | métrica determinística por regras de fixture | EV-D16-009 |
 | testes passam | 265 testes coletados; execução não registrada | EV-D03-004 |
-| V2 architecture | V2: repositório inicial, só README | EV-D08-002 |
+| V2 architecture | V2: repositório inicial, só README e LICENSE (PROPOSED) | EV-D08-002 |
 | tokens economizados | estimativa RTK (bytes/4) | EV-D09-018 |
 
-## Scene structure (draft, pending storyboard gate G03)
+## Scene structure (synced with `docs/storyboard/storyboard.md` and `scenes.yaml`)
 
-S01 abertura · S02 problema do entregador (RESEARCH) · S03 público-alvo (PROPOSED) · S04 métrica D30 (PROPOSED) · S05 arquitetura modular monolith (IMPLEMENTED) · S06 contratos OpenAPI · S07 regras de domínio (fidelidade/ranking) · S08 assistant pipeline (guardrails, Qwen, templates) · S09 dados Kaggle -> sintético · S10 dataset de pesquisa + golden set · S11 avaliação: o que existe e o que falta · S12 método de engenharia (OpenSpec/SDD/ADL) · S13 tooling (RTK, skills) · S14 demo ao vivo · S15 V2 e próximos passos · S16 apêndice de evidências.
+Exactly 14 scenes. The evidence appendix is reference material, not a scene. V2 is a one-liner inside S13 (D-05).
+
+S01 Propósito do LastMile · S02 Problemas do entregador, pesquisa e evidência · S03 Alternativas, hipóteses e decisões · S04 Arquitetura e fronteiras de domínio · S05 Engenharia de dados e linhagem · S06 Workflow de AI Software Engineering · S07 Skills, ferramentas e contribuição individual · S08 Pipeline de IA, modelos e grounding · S09 Structured outputs, guardrails e fallback (piloto visual) · S10 Arquitetura e metodologia de avaliação · S11 Benchmarks, resultados e análise de falhas (app track GS-APP B01-B03 + research track PROVISIONAL) · S12 Avaliação de negócio S01 vs S05 · S13 Aprendizados, limitações, contribuição e futuro (inclui V2 PROPOSED, uma linha) · S14 Demo ao vivo (keyword-only).
 
 ## Dependency graph and exclusive file ownership (G04-G09)
 
@@ -78,14 +83,15 @@ graph TD
 | G05 | Design-system engineer | `my-deck/themes/lastmile.md`, `my-deck/themes/lastmile.demo.tsx` | lastmile-br DESIGN.md, tokens.css | G04 |
 | G06 | Slide author | `my-deck/slides/lastmile/index.tsx` (single file per Open Slide contract) | registry, theme | G04, G05, D-03 |
 | G07 | Motion/diagram engineer | `my-deck/slides/lastmile-motion/index.tsx` (separate slide id) or patches proposed to G06 owner; never edits G06 file directly | registry, theme | G05, G06, D-01 |
-| G08 | Eval engineer | `eval/**` (harness, `eval/results/**`, `eval/README.md`) | lastmile-br, lastmile-research read-only | G04, D-02, D-07 |
+| G08 | Eval engineer | `evaluation/**` (harness, `evaluation/results/**`, `evaluation/README.md`, GS-APP) | lastmile-br@264e77f, lastmile-research@ac99292 read-only | G04 (D-02, D-07 approved) |
 | G09 | QA / verifier | `scripts/fitness/**`, `docs/qa/report.md` | everything | G06, G07, G08 |
 
 Ownership rule: one owner per file. Cross-owner changes go as a request to the owner. If the Open Slide single-file rule makes G06/G07 contention unavoidable, G07 delivers inline components as text for G06 to paste (spec §19 vs CLAUDE.md conflict, D10).
 
 ## Risks / Trade-offs
 
-- No deps installed, no lockfile: build unverified until `npm install` approved.
-- Presentation repo uncommitted: EV anchors for deck artefacts impossible until D-08.
+- No deps installed, no lockfile: build unverified until install is run.
+- Research provisional results predate HEAD harness commits 15379cb/ac99292 and carry no generation metadata (EV-D16-012, EV-D16-013); a re-run at ac99292 is recommended before S11.
+- Research gold-label review status conflicts (EV-D16-011); unresolved.
 - Demo runtime unverified (EV-D15-038); port 8000 collision between assistant and mock_api (D15).
 - iFood brand tokens are an internal mockup per DESIGN.md; brand use needs confirmation.

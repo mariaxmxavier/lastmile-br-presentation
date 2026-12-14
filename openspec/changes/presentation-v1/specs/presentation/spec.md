@@ -33,18 +33,30 @@ Slides SHALL distinguish existing application, updated research, generated datas
 - **THEN** it carries the RESEARCH badge and is not described as implemented
 
 ### Requirement: Offline-safe demo
-The deck SHALL run without network, and the live app SHALL appear only in Scene 14 with a fallback.
+The deck SHALL run without network, and the live app SHALL appear only in Scene 14 with a fallback. The demo SHALL run keyword-only (`LASTMILE_ASSISTANT_QWEN=0`).
 
 #### Scenario: App down during interview
-- **WHEN** the backend or frontend is unavailable
-- **THEN** Scene 14 switches to recorded captures or fixture mode within one keypress
+- **WHEN** the iframe cannot load the app
+- **THEN** Scene 14 opens the app in a new tab, and if that also fails, shows a labelled static screenshot, each within one keypress
 
 ### Requirement: Isolated evaluation
-Model-quality numbers SHALL come only from the isolated harness with run metadata.
+App model-quality numbers SHALL come only from the isolated harness under `evaluation/` with run metadata, on the app golden set GS-APP (baselines B01/B02/B03).
 
 #### Scenario: No harness run
-- **WHEN** no `eval/results/*` run exists
+- **WHEN** no `evaluation/results/*` run exists
 - **THEN** the eval scene shows method and "indisponível"
+
+#### Scenario: Research provisional results
+- **WHEN** S11 shows the lastmile-research provisional DeepEval numbers
+- **THEN** they carry the labels PROVISIONAL, research pipeline, `llama3.2:3b`, different task than the app
+- **AND** the contaminated held-out split is presented as a failure-analysis case, never as app quality or EVAL
+
+### Requirement: Scene count
+The deck SHALL have exactly 14 scenes S01-S14. The evidence appendix is not a scene. V2 appears only as a one-liner inside S13.
+
+#### Scenario: Scene list check
+- **WHEN** the deck is built
+- **THEN** scene IDs are S01..S14 and match `docs/storyboard/scenes.yaml`
 
 ## Acceptance criteria
 
@@ -62,23 +74,25 @@ Verification methods: **SCRIPT** = automated check (fitness script/grep), **BUIL
 | AC08 | Missing metrics read "indisponível", never 0. | SCRIPT + REVIEW |
 | AC09 | Targets labelled "meta"/PROPOSED, never "resultado". | REVIEW |
 | AC10 | Contradictions shown (e.g. Qwen default-on vs README opt-in; 278 mil vs 376 mil universes) are not merged. | REVIEW against D01/D05 contradictions |
-| AC11 | V2 appears only as PROPOSED one-liner or is omitted per D-05. | REVIEW |
+| AC11 | V2 appears only as one PROPOSED line inside S13 (D-05). | REVIEW |
 | AC12 | Theme tokens copied from lastmile-br tokens.css with source cited. | INSPECT |
 | AC13 | Text contrast meets WCAG AA (red text uses #d41927 rule). | SCRIPT (contrast calc) |
 | AC14 | Diagrams are inline SVG with no external assets. | SCRIPT (grep http, img src) |
 | AC15 | Animations respect `prefers-reduced-motion` (0ms). | INSPECT + BUILD |
-| AC16 | No dependency beyond react + @open-slide/core unless D-01 records approval. | SCRIPT (package.json diff) |
+| AC16 | No dependency beyond react, @open-slide/core, and the D-01 exception (`@remotion/player`, `motion`). | SCRIPT (package.json diff) |
 | AC17 | Real app referenced only in Scene 14. | SCRIPT (FF-05 grep localhost/iframe) |
-| AC18 | Scene 14 fallback (captures/fixture) reachable in one keypress. | REHEARSAL |
+| AC18 | Scene 14 fallback ladder iframe -> new tab -> labelled static screenshot, one keypress per step. | REHEARSAL |
 | AC19 | Deck runs with network disabled. | REHEARSAL (offline) + SCRIPT (0 http URLs) |
 | AC20 | Every page has pt-BR speaker notes; English kept for technical terms. | SCRIPT (notes length > 0) + REVIEW |
-| AC21 | Eval harness lives under `eval/`, writes nothing outside it. | INSPECT + SCRIPT (git status after run) |
+| AC21 | Eval harness lives under `evaluation/`, writes nothing outside it. | INSPECT + SCRIPT (git status after run) |
 | AC22 | Each eval run stores timestamp, commit SHAs, model ID/revision, dataset version, seed, raw outputs. | INSPECT result schema |
 | AC23 | Held-out cases not used for tuning; split recorded. | REVIEW of run log |
 | AC24 | Eval scene reflects only stored runs; none = method only. | SCRIPT (scene values vs results files) |
 | AC25 | FF-05 offline check passes. | SCRIPT |
 | AC26 | FF-06 evidence check passes. | SCRIPT |
-| AC27 | No code copied from anything2explainer; attribution for visual-explainer if used. | REVIEW + SCRIPT (similarity grep) |
+| AC27 | No code, template or asset copied from anything2explainer (similarity grep covers its `reference/` and `template/`); attribution for visual-explainer if used. | REVIEW + SCRIPT (similarity grep) |
 | AC28 | No PII, secrets, or .env content in deck, notes, registry. | SCRIPT (secret/PII scan) + REVIEW |
 | AC29 | Talk fits time slot (target set at G03) in rehearsal. | REHEARSAL (timed) |
 | AC30 | QA report lists every AC with pass/fail and evidence. | INSPECT `docs/qa/report.md` |
+| AC31 | S11 research numbers carry PROVISIONAL, research pipeline, `llama3.2:3b`, different-task labels and EV-D16 IDs; never shown as APP or EVAL. | SCRIPT + REVIEW |
+| AC32 | Exactly 14 scenes S01-S14; S14 demo runs with `LASTMILE_ASSISTANT_QWEN=0`. | SCRIPT + REHEARSAL |
