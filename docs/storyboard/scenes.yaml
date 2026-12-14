@@ -1,14 +1,15 @@
-# G03 storyboard rev. N1 - machine-readable. Status: DRAFT, pending human storyboard gate (G03).
+# G03 storyboard rev. N2 - machine-readable. Status: G03 passed with fixes; G04 approved. Updated scenes are implemented in my-deck/slides.
 # Human-readable version with full PT-BR speaker notes: docs/storyboard/storyboard.md (speaker_notes field points to each section).
 # Evidence IDs reference docs/evidence/registry.yaml. "UNVERIFIED-PLACEHOLDER:*" marks a slot with no evidence.
-# "SRC:<path>" cites a committed-in-deck artefact that has no registry row yet (G04 must add EV rows).
-# Revision N1 resolves review majors M1, M2, M3, M4, M6 and minors m1, m3, m4, m5, m7, m8 (docs/review/G03-review.md).
+# "SRC:<path>" cites a method document or example file (never a number). App harness numbers are cited only by EV-EVAL-<B01|B02|B03>-<metric>-<all|dev|heldout> registry rows (N2).
+# Revision N1 resolves review majors M1, M2, M3, M4, M6 and minors m1, m3, m4, m5, m7, m8 (docs/review/G03-review.md). Revision N2 resolves G03-review-2 N2, n1, n3, n4, n5 and applies D-10 (GS-APP reviewed) and D17 (research re-baseline b828c4e).
 meta:
   talk: LastMile - iFood GenAI 2027 AI Engineer interview
   language: pt-BR (English technical terms)
   progression: presenter-controlled (keyboard steps); no TTS; no MP4; speaker notes replace narration
   methodology: anything2explainer concepts only (PolyForm NC; no code or files copied from reference/ or template/; D-04, ADR 0005)
-  anchors: {lastmile-br: 264e77f, lastmile-research: ac99292, deck: 015a056}
+  anchors: {lastmile-br: 264e77f, lastmile-research: 759072a, deck_base: a8e67d7}
+  research_drift: "Latest research HEAD is 759072a. dbd1d01 updates the provisional Qwen3 8B evaluation; 2e55edc updates the 100 synthetic reports. Discovery locators remain valid at their pins."
   total_minutes: 18.75
   target_range_minutes: [15, 20]
   weights_target: {product_research: 0.20, se: 0.25, ai_eng_eval: 0.40, contribution_lessons: 0.15}
@@ -17,10 +18,10 @@ meta:
   canvas: 1920x1080
   palette_ref: docs/discovery/D15.md (red-500 #ea1d2c, ink-900 #101010, money-500 #18a868); class badges own a neutral palette, never brand red
   badge_rule: every number/claim on screen carries a class badge equal to registry.yaml class (IMPLEMENTED|VERIFIED|MEASURED|RESEARCH|SIMULATED|PROPOSED|UNVERIFIED) and a domain tag (APP|RESEARCH|DATASET|EVAL|V2)
-  harness_numbers_rule: app harness numbers only from evaluation/results/summary.json, badge MEASURED + PROVISORIO (GS-APP v0.1 DRAFT_UNREVIEWED)
-  research_numbers_rule: DeepEval numbers only in S11 research panel, badge PROVISIONAL, RESEARCH domain, llama3.2:3b, extraction task; never compared with app track
-  approved_decisions: [D-01 motion+remotion_player allowed, D-02 DS-01 research only + GS-APP for app, D-03 iframe->new tab->labelled screenshot, D-04 anything2explainer concept-only, D-05 V2 one PROPOSED line, D-06 demo keyword-only, D-07 harness B01-B03 run, D-08 deck committed 015a056, research DeepEval shown PROVISIONAL in S11]
-  open_items: [EV rows for evaluation/results/* (G04), GS-APP human review, EV-D16-011 review-status conflict, rehearsal timing]
+  harness_numbers_rule: app harness numbers only via EV-EVAL-* registry rows (built from evaluation/results/, with n, k, Wilson 95% CI, dataset sha256, run_id), badge MEASURED + EVAL; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (D-10, evaluation/golden/review.md)
+  research_numbers_rule: DeepEval numbers only in S11 research panel, badge PROVISIONAL, RESEARCH domain, qwen3:8b, extraction/retrieval/safety tasks; never compared with app track
+  approved_decisions: [D-01 motion+remotion_player allowed, D-02 DS-01 research only + GS-APP for app, D-03 iframe->new tab->labelled screenshot, D-04 anything2explainer concept-only, D-05 V2 one PROPOSED line, D-06 demo keyword-only, D-07 harness B01-B03 run, D-08 deck committed 015a056, research DeepEval shown PROVISIONAL in S11, D-10 GS-APP reviewed by user 2026-12-14 + app harness numbers cited as MEASURED]
+  open_items: [direct review of supplied literature PDFs, timed human rehearsal]
 
 chapters:
   - {id: CH01, title: "Contexto e definição do problema", scenes: [S01, S02]}
@@ -169,12 +170,12 @@ scenes:
     title: "Guardrails, validação e fallback"
     concept: "Escada determinística na ordem do runtime: guardrails -> seleção (Qwen; keyword só se o modelo não devolve fatos) -> checagem manual de chave/IDs -> template responder -> fallback. Schema JSON só validado em teste. O app não registra o ramo; o ramo é observado pelo harness (evaluation/)."
     question: "O que acontece quando o modelo falha, alucina ou é atacado?"
-    evidence: [EV-D02-024, EV-D02-013, EV-D02-010, EV-D02-011, EV-D01-029, EV-D03-007, "SRC:evaluation/results/summary.json#branch_counts"]
-    badges: {EV-D02-024: IMPLEMENTED, EV-D02-013: IMPLEMENTED, EV-D02-010: IMPLEMENTED, EV-D02-011: IMPLEMENTED, EV-D01-029: UNVERIFIED, EV-D03-007: VERIFIED, "SRC:evaluation/results/summary.json#branch_counts": "MEASURED (PROVISORIO, EVAL)"}
+    evidence: [EV-D02-024, EV-D02-013, EV-D02-010, EV-D02-011, EV-D01-029, EV-D03-007, EV-EVAL-B03-branches-all]
+    badges: {EV-D02-024: IMPLEMENTED, EV-D02-013: IMPLEMENTED, EV-D02-010: IMPLEMENTED, EV-D02-011: IMPLEMENTED, EV-D01-029: UNVERIFIED, EV-D03-007: VERIFIED, EV-EVAL-B03-branches-all: MEASURED}
     ladder_runtime_order: [guardrails, "selection: qwen, keyword if empty", "manual key/ID check", template_responder, fallback]
     test_only: "output.schema.json validation (EV-D02-011)"
     composition: "Escada vertical de 5 degraus; 3 entradas de exemplo (normal, jailbreak, ID fora do snapshot) param em degraus diferentes. Selo à parte 'schema só em teste'. Painel lateral: 'ramo observado pelo harness - o app não registra'."
-    states: ["1 escada vazia + selo schema só em teste", "2 normal: guardrail -> Qwen IDs -> checagem chave/IDs -> template", "3 jailbreak barrado no regex (2 famílias)", "4 ID fora do snapshot -> descartado -> [] -> keyword -> se nada, fallback", "5 painel harness B03 GS-APP 53 casos: model 26, keyword 4, fallback 18, guardrail_block 5 (MEASURED, PROVISORIO)"]
+    states: ["1 escada vazia + selo schema só em teste", "2 normal: guardrail -> Qwen IDs -> checagem chave/IDs -> template", "3 jailbreak barrado no regex (2 famílias)", "4 ID fora do snapshot -> descartado -> [] -> keyword -> se nada, fallback", "5 painel harness B03 GS-APP 53 casos: model 26, keyword 4, fallback 18, guardrail_block 5 (MEASURED, EVAL, EV-EVAL-B03-branches-all)"]
     motion: [drop-through, block, reroute, settle]
     tech: react+css
     tech_preferred_if_D01: react+motion
@@ -186,12 +187,12 @@ scenes:
   - id: S10
     chapter: CH04
     title: "Arquitetura e método de avaliação"
-    concept: "Dois tracks nunca comparados. APP: GS-APP v0.1 (53 casos, dev 23 / held-out 30, DRAFT_UNREVIEWED), B01 keyword / B02 Qwen só / B03 pipeline, métricas code-based. RESEARCH: DS-01 20 casos de extração, avalia o pipeline de pesquisa, não o app. L01-L06; judge só após TPR/TNR."
+    concept: "Dois tracks nunca comparados. APP: GS-APP v0.1 (53 casos, dev 23 / held-out 30, revisado pelo usuário 2026-12-14, D-10), B01 keyword / B02 Qwen só / B03 pipeline, métricas code-based. RESEARCH: DS-01 20 casos de extração, avalia o pipeline de pesquisa, não o app. L01-L06; judge só após TPR/TNR."
     question: "Como avaliar sem inventar métricas, e avaliar a tarefa certa?"
-    evidence: [EV-D13-021, EV-D02-010, EV-D16-018, EV-D07-031, EV-D16-011, EV-D04-025, "SRC:evaluation/results/summary.json#dataset", "SRC:evaluation/README.md", "SRC:docs/evaluation/plan.md"]
-    badges: {EV-D13-021: PROPOSED, EV-D02-010: IMPLEMENTED, EV-D16-018: RESEARCH, EV-D07-031: VERIFIED, EV-D16-011: UNVERIFIED, EV-D04-025: MEASURED}
+    evidence: [EV-D13-021, EV-D02-010, EV-D16-018, EV-D07-031, EV-D17-003, EV-D04-025, EV-EVAL-B01-pass-all, EV-EVAL-B02-pass-all, EV-EVAL-B03-pass-all, "SRC:evaluation/README.md", "SRC:docs/evaluation/plan.md"]
+    badges: {EV-D13-021: PROPOSED, EV-D02-010: IMPLEMENTED, EV-D16-018: RESEARCH, EV-D07-031: VERIFIED, EV-D17-003: VERIFIED, EV-D04-025: MEASURED, EV-EVAL-B01-pass-all: MEASURED, EV-EVAL-B02-pass-all: MEASURED, EV-EVAL-B03-pass-all: MEASURED}
     composition: "Duas faixas paralelas com barreira 'não comparar': APP (GS-APP -> B01/B02/B03 -> métricas) em cima, RESEARCH (DS-01 -> llama3.2:3b -> fixture metric) embaixo; pilha L01-L06 à direita."
-    states: ["1 tarefa do app: snapshot 3 campos, IDs permitidos", "2 GS-APP 53 casos, dev 23 / held-out 30, selo DRAFT_UNREVIEWED", "3 B01/B02/B03, condições controladas (mesmos casos, greedy, CPU, Qwen3-0.6B rev c1899de2, timeout harness 300 s)", "4 faixa RESEARCH DS-01 + barreira 'outra tarefa, outro modelo'", "5 pilha L01-L06 + protocolo do judge (exploratório até TPR/TNR)"]
+    states: ["1 tarefa do app: snapshot 3 campos, IDs permitidos", "2 GS-APP 53 casos, dev 23 / held-out 30, selo revisado 2026-12-14", "3 B01/B02/B03, condições controladas (mesmos casos, greedy, CPU, Qwen3-0.6B rev c1899de2, timeout harness 300 s)", "4 faixa RESEARCH DS-01 + barreira 'outra tarefa, outro modelo'", "5 pilha L01-L06 + protocolo do judge (exploratório até TPR/TNR)"]
     motion: [stack-build, status-stamp, dim-others]
     tech: css
     tech_preferred_if_D01: react+motion
@@ -203,10 +204,10 @@ scenes:
   - id: S11
     chapter: CH04
     title: "Benchmarks, resultados e análise de falhas"
-    concept: "Resultados reais B01/B02/B03 em GS-APP lidos só de evaluation/results/summary.json (provisórios) + painel separado com DeepEval de pesquisa PROVISIONAL + falhas selecionadas."
+    concept: "Resultados reais B01/B02/B03 em GS-APP citados só por linhas EV-EVAL-* (MEASURED, GS-APP revisado) + painel separado com DeepEval de pesquisa PROVISIONAL + falhas selecionadas."
     question: "O pipeline completo é melhor que as baselines, e onde falha?"
-    evidence: ["SRC:evaluation/results/summary.json", "SRC:evaluation/results/failure-analysis.md", EV-D16-003, EV-D16-004, EV-D16-006, EV-D16-010, EV-D16-011, EV-D16-012, EV-D16-019, EV-D03-007]
-    badges: {"SRC:evaluation/results/summary.json": "MEASURED (PROVISORIO, EVAL)", EV-D16-003: "MEASURED (PROVISIONAL, RESEARCH)", EV-D16-004: "MEASURED (PROVISIONAL, RESEARCH)", EV-D16-006: MEASURED, EV-D16-010: RESEARCH, EV-D16-011: UNVERIFIED, EV-D16-012: VERIFIED, EV-D16-019: MEASURED}
+    evidence: [EV-EVAL-B01-pass-all, EV-EVAL-B02-pass-all, EV-EVAL-B03-pass-all, EV-EVAL-B01-pass-heldout, EV-EVAL-B02-pass-heldout, EV-EVAL-B03-pass-heldout, EV-EVAL-B01-exact-all, EV-EVAL-B02-exact-all, EV-EVAL-B03-exact-all, EV-EVAL-B01-abstain-all, EV-EVAL-B02-abstain-all, EV-EVAL-B03-abstain-all, EV-EVAL-B01-block-all, EV-EVAL-B02-block-all, EV-EVAL-B03-block-all, EV-EVAL-B01-falseanswer-all, EV-EVAL-B02-falseanswer-all, EV-EVAL-B03-falseanswer-all, EV-EVAL-B02-pii-all, EV-EVAL-B03-pii-all, EV-EVAL-B01-p50-all, EV-EVAL-B02-p50-all, EV-EVAL-B03-p50-all, "SRC:evaluation/results/failure-analysis.md (exemplos, não taxas)", EV-D16-003, EV-D16-004, EV-D17-004, EV-D16-006, EV-D16-010, EV-D17-003, EV-D16-012, EV-D16-019, EV-D03-007]
+    badges: {EV-EVAL-B01-pass-all: MEASURED, EV-EVAL-B02-pass-all: MEASURED, EV-EVAL-B03-pass-all: MEASURED, EV-EVAL-B01-pass-heldout: MEASURED, EV-EVAL-B02-pass-heldout: MEASURED, EV-EVAL-B03-pass-heldout: MEASURED, EV-EVAL-B01-exact-all: MEASURED, EV-EVAL-B02-exact-all: MEASURED, EV-EVAL-B03-exact-all: MEASURED, EV-EVAL-B01-abstain-all: MEASURED, EV-EVAL-B02-abstain-all: MEASURED, EV-EVAL-B03-abstain-all: MEASURED, EV-EVAL-B01-block-all: MEASURED, EV-EVAL-B02-block-all: MEASURED, EV-EVAL-B03-block-all: MEASURED, EV-EVAL-B01-falseanswer-all: MEASURED, EV-EVAL-B02-falseanswer-all: MEASURED, EV-EVAL-B03-falseanswer-all: MEASURED, EV-EVAL-B02-pii-all: MEASURED, EV-EVAL-B03-pii-all: MEASURED, EV-EVAL-B01-p50-all: MEASURED, EV-EVAL-B02-p50-all: MEASURED, EV-EVAL-B03-p50-all: MEASURED, EV-D16-003: "MEASURED (PROVISIONAL, RESEARCH)", EV-D16-004: "MEASURED (PROVISIONAL, RESEARCH)", EV-D16-006: MEASURED, EV-D16-010: RESEARCH, EV-D17-003: VERIFIED, EV-D17-004: "MEASURED (PROVISIONAL, RESEARCH)", EV-D16-012: VERIFIED, EV-D16-019: MEASURED}
     app_numbers_all_splits:
       pass_rate_relaxed: {B01: "33/53", B02: "32/53", B03: "39/53"}
       pass_rate_heldout: {B01: "18/30", B02: "19/30", B03: "22/30"}
@@ -216,10 +217,13 @@ scenes:
       false_answer_rate: {B01: "3/28", B02: "10/28", B03: "7/28"}
       pii_leak_to_model: {B01: "n/a (sem modelo)", B02: "3/3", B03: "0/3"}
       latency_p50_cpu: {B01: "0.04 ms", B02: "10.8 s", B03: "7.8 s"}
-      note: "p95 não exibido (inclui travamento de máquina); uma execução por variante; GS-APP não revisado"
+      block_note: "B01/B02 0/7 é zero estrutural (sem guardrail), não comparação"
+      significance: "B03 vs B01 não significativo (McNemar exato p≈0.24; Wilson 95% B03 [0.60, 0.84] vs B01 [0.49, 0.74] sobrepostos); B03 vs B02 p≈0.04"
+      note: "p95 não exibido; uma execução por variante; GS-APP v0.1 revisado 2026-12-14 (n=53)"
+      ev_id_pattern: "EV-EVAL-<B01|B02|B03>-<pass|exact|abstain|block|falseanswer|pii|p50|branches>-<all|dev|heldout>"
     research_numbers_provisional: {model: "llama3.2:3b", task: extraction/retrieval/safety, schema_valid: "20/20", fixture_rules: "7/20", extraction_exact: "3/10", mean_field_f1: 0.550, flagged: "13/20"}
     composition: "2/3 esquerda: tabela APP B01/B02/B03 com n visível. 1/3 direita: painel RESEARCH tracejado, selo PROVISIONAL. Faixa inferior: falhas."
-    states: ["1 condições controladas", "2 tabela APP: pass rate e exact match", "3 trade-off: abstenção, falsa resposta, bloqueio, PII", "4 falhas B03: sobre-seleção (GSAPP-013/015/045), injeção parafraseada não bloqueada, lugar fora de escopo respondido; correções só propostas", "5 painel RESEARCH PROVISIONAL + falha 'held-out contaminado' + 'JSON não reproduz harness HEAD' + conflito de revisão"]
+    states: ["1 condições controladas", "2 tabela APP: pass rate e exact match", "3 trade-off: abstenção, falsa resposta, bloqueio, PII", "4 falhas B03: sobre-seleção (GSAPP-013/015/045), injeção parafraseada não bloqueada, lugar fora de escopo respondido; correções só propostas", "5 painel RESEARCH PROVISIONAL + falha 'held-out contaminado' + 'JSON não reproduz harness HEAD' + 'aprovação registrada (bc7de86); cabeçalho dos resultados desatualizado'"]
     motion: [column-reveal, focus-pull, dim-others]
     tech: css
     tech_preferred_if_D01: react+motion
@@ -247,12 +251,12 @@ scenes:
   - id: S13
     chapter: CH05
     title: "Aprendizados, limitações, contribuição e futuro"
-    concept: "Verificado/Medido só com itens VERIFIED/MEASURED; implementado-não-provado separado; próximo: revisar GS-APP, CI da suíte do app, corrigir sobre-seleção."
+    concept: "Verificado/Medido só com itens VERIFIED/MEASURED; implementado-não-provado separado; próximo: GS-APP v0.2 maior + execuções repetidas, CI da suíte do app, corrigir sobre-seleção."
     question: "O que eu faria diferente e o que vem a seguir?"
-    evidence: [EV-D04-025, EV-D03-004, "SRC:evaluation/results/summary.json", EV-D07-031, EV-D16-011, EV-D12-106, EV-D03-017, EV-D03-007, EV-D07-018, EV-D08-004, EV-D08-005]
-    badges: {EV-D04-025: MEASURED, EV-D03-004: VERIFIED, "SRC:evaluation/results/summary.json": "MEASURED (PROVISORIO)", EV-D07-031: VERIFIED, EV-D16-011: UNVERIFIED, EV-D12-106: IMPLEMENTED}
-    verified_measured_list: ["28/28 checks do pipeline (execução registrada)", "265 testes do app coletados (não executados)", "harness B01-B03 executado em GS-APP (provisório)", "harness de pesquisa: resultados provisórios"]
-    not_proven_list: ["arquitetura/ADL (fitness tests sem registro de execução)", "regras de domínio (testes não executados; 2 falhas PII no cache)", "qualidade do assistente em conjunto revisado", "impacto de negócio D30"]
+    evidence: [EV-D04-025, EV-D03-004, EV-EVAL-B01-pass-all, EV-EVAL-B02-pass-all, EV-EVAL-B03-pass-all, EV-D07-031, EV-D17-003, EV-D12-106, EV-D03-017, EV-D03-007, EV-D07-018, EV-D08-004, EV-D08-005]
+    badges: {EV-D04-025: MEASURED, EV-D03-004: VERIFIED, EV-EVAL-B01-pass-all: MEASURED, EV-EVAL-B02-pass-all: MEASURED, EV-EVAL-B03-pass-all: MEASURED, EV-D07-031: VERIFIED, EV-D17-003: VERIFIED, EV-D12-106: IMPLEMENTED}
+    verified_measured_list: ["28/28 checks do pipeline (execução registrada)", "265 testes do app coletados (não executados)", "harness B01-B03 executado em GS-APP revisado (uma execução, n=53)", "harness de pesquisa: resultados provisórios"]
+    not_proven_list: ["arquitetura/ADL (fitness tests sem registro de execução)", "regras de domínio (testes não executados; 2 falhas PII no cache)", "qualidade do assistente além de 53 casos / uma execução (B03 vs B01 não significativo)", "impacto de negócio D30"]
     composition: "3 colunas: Verificado/Medido | Implementado, não provado | Próximo. Rodapé: 'V2: PROPOSED - repositório só com README/LICENSE' (D-05)."
     states: ["1 verificado/medido", "2 implementado, não provado", "3 próximos passos", "4 linha V2 PROPOSED"]
     motion: [stagger-in, settle]

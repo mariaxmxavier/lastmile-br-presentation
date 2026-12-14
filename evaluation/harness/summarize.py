@@ -317,9 +317,9 @@ def build() -> dict:
             "version": gsapp.DATASET_VERSION,
             "sha256": gsapp.file_sha256(),
             "n_cases": len(gsapp.load_cases()),
-            "status": "golden set AI-drafted, not yet human-reviewed (decision D-10: results may be cited with this label)",
+            "status": "AI-drafted; reviewed and approved by the user on 2026-12-14 (D-10), after the recorded runs",
         },
-        "evidence_class": "MEASURED (one local run per variant; golden set AI-drafted, not yet human-reviewed)",
+        "evidence_class": "MEASURED (one local run per variant; golden set user-reviewed 2026-12-14 after the recorded runs)",
         "variants": VARIANT_DESC,
         "model_config": {
             "model": model_meta.get("id"),
@@ -337,7 +337,7 @@ def build() -> dict:
         "per_category": per_category,
         "branch_counts": branches,
         "limitations": [
-            "Golden set is AI-drafted and unreviewed; REVIEW: cases are judgement calls.",
+            "Golden set was AI-drafted and human-reviewed on 2026-12-14 (D-10) after the recorded runs. Some case labels require judgement.",
             "n=53 total, dev 23 / heldout 30; per-category n is 2-7, so category rates are anecdotal. Wilson 95% intervals are wide.",
             "Author partly saw the keyword fallback and guardrail regexes when drafting; B01/B03 may be biased in their favour.",
             "Single run, CPU, greedy decoding; latency is machine-specific and includes no network.",

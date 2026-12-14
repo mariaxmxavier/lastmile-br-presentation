@@ -17,9 +17,9 @@ Two separate tracks. They are never merged into one number.
 
 **App track (EVAL).**
 - Harness under `evaluation/` in the presentation repo, owned by G08. Reads `lastmile-br@264e77f` read-only; instrumentation by wrapper in the harness process, never by patching app files.
-- Dataset: GS-APP, a new app fact-selection golden set (D-02). Cases are PROPOSED until a human approves them. DS-01 is not used for the app.
+- Dataset: GS-APP, a new app fact-selection golden set (D-02). All 53 cases APPROVED by the user 2026-12-14 (`evaluation/golden/review.md`, file sha256 `e3801534…`); app-harness numbers from the recorded run are citable as MEASURED (one run per variant, Wilson CIs shown). DS-01 is not used for the app.
 - Baselines B01/B02/B03 run on GS-APP before the interview (D-07).
-- Writes only `evaluation/results/<run-id>/` with timestamp, source SHAs, model ID + revision, dataset version + split, seed, raw outputs, branch used (model vs keyword, harness instrumentation only, not an app feature), metrics.
+- Writes only `evaluation/results/` (flat: `B0x.jsonl`, `B0x.meta.json`, `summary.json`) with timestamp, source SHAs, model ID + revision, dataset version + split, seed, raw outputs, branch used (model vs keyword, harness instrumentation only, not an app feature), metrics.
 - Held-out cases never used for tuning. Judge-based metrics shown only with TPR/TNR on a labelled set; otherwise code-based checks only.
 - If a run is missing at interview time, that cell shows "indisponível".
 

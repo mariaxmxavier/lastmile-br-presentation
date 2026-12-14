@@ -1,6 +1,6 @@
-# Failure analysis (B03 full pipeline, GS-APP v0.1 DRAFT_UNREVIEWED)
+# Failure analysis (B03 full pipeline, GS-APP v0.1, REVIEWED 2026-12-14)
 
-Source: `results/B03.jsonl`. B03 failed 14 of 53 cases (relaxed pass 39/53). Five representative failures below. Hypotheses are untested; no fix was applied (lastmile-br is read-only here). Golden cases are unreviewed, so a case may itself be wrong; this is stated per case.
+Source: `results/B03.jsonl`. B03 failed 14 of 53 cases (relaxed pass 39/53). Five representative failures below. Hypotheses are untested; no fix was applied (lastmile-br is read-only here). Golden cases were user-reviewed on 2026-12-14; per-case notes on possible case ambiguity are kept for transparency.
 
 ## F1. Over-selection: all facts returned for a single-fact question (GSAPP-013, held-out; same pattern in 015, 045)
 - Input: "como faço pra chegar na entrada?" (FULL_A snapshot)

@@ -40,13 +40,18 @@ Source precedence: lastmile-research docs > research data > product specs > eval
 
 Domains shown with a fixed badge per slide: `APP` (lastmile-br), `RESEARCH` (lastmile-research), `DATASET` (generated data), `EVAL` (independently evaluated), `V2` (proposed).
 
-Rules: missing metric = "indisponível", never 0. Targets labelled "meta", never "resultado". Discovery-stage wording corrections are binding:
+Rules: missing metric = "indisponível", never 0. Targets labelled "meta", never "resultado". Discovery-stage wording corrections are binding.
+
+**Forbidden-phrase list (AC07).** The "Avoid" column below is the canonical forbidden-phrase list checked by AC07: no slide, speaker note or appendix may use an "Avoid" phrase; use the "Say" wording with the cited evidence. DeepEval scores are allowed only in S11 with the PROVISIONAL / research-pipeline label (AC31); outside S11 or without that label they are forbidden (G03-review-2 n9). The storyboard §0 "Proibido" list must stay consistent with this table.
 
 | Avoid | Say | Evidence |
 |---|---|---|
 | RAG | grounded fact selection | EV-D02-018 |
 | GPS trajectories | 2 eventos GPS simulados por entrega | EV-D04-017 |
-| DeepEval scores como qualidade do app | resultados PROVISÓRIOS do pipeline de pesquisa (llama3.2:3b, outra tarefa, held-out contaminado) | EV-D16-003, EV-D16-006, EV-D16-010 |
+| DeepEval scores como qualidade do app, fora da S11 ou sem o rótulo PROVISIONAL | resultados PROVISÓRIOS do pipeline de pesquisa (llama3.2:3b, outra tarefa, held-out contaminado), só na S11 | EV-D16-003, EV-D16-006, EV-D16-010, EV-D17-004 |
+| "o app registra o ramo" | ramo observado pelo harness; o app não registra | EV-EVAL-B03-branches-all |
+| "B03 supera B01" (sem ressalva) | diferença não significativa vs keyword (McNemar p≈0,24); vs Qwen-only p≈0,04 | EV-EVAL-B01-pass-all, EV-EVAL-B03-pass-all |
+| relatos de entregador gerados com Qwen3 8B | relatos v1 com llama3.2:3b (conflito de proveniência aberto) | EV-D17-008 |
 | LLM judge | métrica determinística por regras de fixture | EV-D16-009 |
 | testes passam | 265 testes coletados; execução não registrada | EV-D03-004 |
 | V2 architecture | V2: repositório inicial, só README e LICENSE (PROPOSED) | EV-D08-002 |

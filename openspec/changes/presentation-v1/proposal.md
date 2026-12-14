@@ -9,7 +9,7 @@ resource: /openspec/changes/presentation-v1/proposal.md
 
 Convention mirrored from `lastmile-br@264e77f openspec/changes/integrate-courier-runtime/` (frontmatter `type/title/description/resource`; `proposal.md`, `design.md`, `tasks.md`, `specs/<capability>/spec.md` with `ADDED Requirements` and `WHEN/THEN` scenarios). Simplified: one capability (`presentation`), no `specs/index.md`.
 
-Status: PROPOSED. Human decisions D-01..D-08 APPROVED 2026-12-14 (see "Decisions (human, approved)"). The storyboard gate G03 stays open until the review majors M1-M7 (`docs/review/G03-review.md`) are closed. No slide is implemented yet.
+Status: PROPOSED. Human decisions D-01..D-08 APPROVED 2026-12-14 (see "Decisions (human, approved)"). G03 passed with fixes (`docs/review/G03-review-2.md`; M1-M7 resolved, N1 closed by D-10, N2 closed by EV-EVAL rows). Implementation in progress (theme + S09 pilot).
 
 ## Why
 
@@ -65,5 +65,6 @@ All APPROVED by the candidate on 2026-12-14. Recorded here; not reopened.
 | D-07 | Run the isolated harness baselines B01/B02/B03 on GS-APP before the interview. | ADR 0004 |
 | D-08 | The presentation repo is committed (015a056), so deck EV records have a commit anchor. | design Context |
 | D-09 (research results) | The research provisional DeepEval results are SHOWN in S11, labelled PROVISIONAL, research pipeline, `llama3.2:3b`, a different task from the app. The contaminated held-out split is presented as a failure-analysis case. | ADR 0004, AC31 |
+| D-10 | GS-APP reviewed by user 2026-12-14 (all 53 cases, `evaluation/golden/review.md`); app harness numbers cited as MEASURED. | ADR 0004, AC23, AC24 |
 
 Open, not decided: the review-status conflict between `cases.jsonl` (approved x20) and the provisional results header (0 approved, 20 pending) (EV-D16-011). Until the user confirms, do not call the research gold labels human-approved in S11.

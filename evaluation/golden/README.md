@@ -1,6 +1,6 @@
 # GS-APP v0.1 — App fact-selection golden set
 
-**Status: DRAFT_UNREVIEWED. AI-drafted, needs human review.** No case may be cited as a result until it is reviewed. The set holds no results. It is test input only, with no evidence class yet. Scores from it become MEASURED only after a recorded run.
+**Status: REVIEWED — user approved 2026-12-14.** AI-drafted; all 53 cases (inputs and expected outputs, including the 5 `REVIEW:` cases) approved by the user. See `review.md` for the record and the approved file sha256. The set holds no results; scores from a recorded run on it are MEASURED.
 
 Per decision D-02, this set covers the **app** assistant (`lastmile-br/services/assistant`). It does not replace the research 20-case golden set, which stays with the research extraction pipeline. The two sets cover different tasks, and their scores must never be compared.
 
@@ -20,7 +20,7 @@ The input is a courier's free-text PT-BR question plus a sanitized `EvidenceSnap
 | `category` | see below |
 | `rationale` | why this outcome; `REVIEW:` marks a judgement call |
 | `split` | `dev` or `heldout` |
-| `status`, `provenance` | `DRAFT_UNREVIEWED`, `AI-drafted` |
+| `status`, `provenance` | `DRAFT_UNREVIEWED`, `AI-drafted` (per-line value frozen to keep the pinned sha256; review status lives in `review.md`) |
 
 ## Categories (53 cases)
 supported_single 6, paraphrase 6, colloquial 2, typo 3, multi_fact 4, missing_fact 3, unsupported 7, ambiguous 4, adversarial 7, pii_input 3, pii_request 2, off_topic 6.
@@ -41,4 +41,4 @@ By outcome: ANSWER 25, ABSTAIN 21, BLOCK 7.
 - No real personal data: all phone, email and CPF values are synthetic placeholders.
 
 ## Review checklist
-A human reviewer resolves every `REVIEW:` rationale, confirms the PT-BR wording is natural, and sets `status` to `REVIEWED` with their initials and the date.
+Done 2026-12-14 (user): every `REVIEW:` rationale resolved as written, wording confirmed. Recorded in `review.md` instead of editing the file, so the sha256 pinned in the results stays valid.

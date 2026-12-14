@@ -1,0 +1,189 @@
+{
+  "appendix": [
+    {
+      "id": "A01",
+      "title": "Metodologia de pesquisa",
+      "points": [
+        "A busca documental segue os briefs Last30Days de 14/12/2025 a 13/12/2026. Data de publicação e período das observações foram tratados como campos distintos.",
+        "Relatos identificam mecanismos e hipóteses. A cobertura dos briefs é parcial."
+      ]
+    },
+    {
+      "id": "A02",
+      "title": "Fontes de pesquisa",
+      "points": [
+        "PNAD Contínua/SIDRA 10070 sustenta o dado de multi-app no trabalho principal. A contagem que inclui a ocupação secundária usa outro universo.",
+        "ANP dá contexto de combustível; agregados sem denominador comparável e casos públicos têm uso limitado. Fonte: lastmile-research@759072a · docs/presentation/research-summary.md."
+      ]
+    },
+    {
+      "id": "A03",
+      "title": "Inventário de datasets",
+      "points": [
+        "App: fixture histórica Kaggle/Faker para demo. Pesquisa: dados e relatos sintéticos versionados, incluindo 100 textos distintos courier-pt-v4.",
+        "GS-APP v0.1 tem 53 casos da seleção de fatos. DS-01 tem 20 casos da pesquisa. As tarefas avaliadas são distintas."
+      ]
+    },
+    {
+      "id": "A04",
+      "title": "Linhagem de dados",
+      "points": [
+        "Pesquisa: descoberta → inventário e proveniência → schema e parâmetros → geração documentada → checks determinísticos → versionamento.",
+        "A implementação do app e a geração atual da pesquisa têm linhagens próprias. Fonte: lastmile-research@759072a · dataset/courier-reports/README.md."
+      ]
+    },
+    {
+      "id": "A05",
+      "title": "Lacunas de dados",
+      "points": [
+        "Não se encontrou base aberta brasileira com o relógio completo de uma mesma tentativa, oferta até repasse.",
+        "Onde faltam observações, prevalência e parâmetros experimentais continuam separados. Ausência de cobertura afeta também os limites de D30."
+      ]
+    },
+    {
+      "id": "A06",
+      "title": "Modelo de domínio",
+      "points": [
+        "Users mantém identidade. Delivery mantém a rota e os eventos. Gamification mantém suas regras e saldo. Assistant pode consultar o contexto necessário.",
+        "A composição está no mock_api. Veja docs/architecture/lastmile.as-built.adl.yaml e os limites dos checks estruturais."
+      ]
+    },
+    {
+      "id": "A07",
+      "title": "Contratos de API",
+      "points": [
+        "Contratos OpenAPI do runtime descrevem users, delivery, assistant e gamification. /health informa capacidades no runtime local.",
+        "A aplicação da demo usa suas interfaces existentes. Reset, quando habilitado, é rota específica de demo e fica fora do contrato."
+      ]
+    },
+    {
+      "id": "A08",
+      "title": "Decisões arquiteturais (ADRs, ADL, fitness functions)",
+      "points": [
+        "ADR 0001 define o stack; 0002, a evidência; 0003, a demo; 0004, o harness isolado.",
+        "REF-02 · ADL pp. 43–56 e fitness pp. 100–101, 151–152. A verificação estrutural cobre imports e ownership literais; não atesta comportamento em produção."
+      ]
+    },
+    {
+      "id": "A09",
+      "title": "Seleção de modelo",
+      "points": [
+        "No app, Qwen é seletor de IDs sob contrato. A baseline determinística usa regras; geração livre tem outra superfície de avaliação.",
+        "O relatório de pesquisa usa qwen3:8b com outra tarefa. Os 100 relatos sintéticos v4 registram gpt-6-luna na geração."
+      ]
+    },
+    {
+      "id": "A10",
+      "title": "Prompt engineering",
+      "points": [
+        "O prompt do seletor declara a tarefa e exige IDs do conjunto fornecido. A geração do texto final usa templates do app.",
+        "Fonte: código do app em lastmile-br@264e77f; veja as evidências da S08."
+      ]
+    },
+    {
+      "id": "A11",
+      "title": "Context engineering",
+      "points": [
+        "O contexto nasce do snapshot autorizado da rota e de um conjunto de fatos elegíveis. O modelo recebe contexto delimitado.",
+        "REF-01 · Context Engineering pp. 95–98. A inspeção de código confirma o recorte; a seleção ainda pode incluir fatos irrelevantes."
+      ]
+    },
+    {
+      "id": "A12",
+      "title": "Contrato de saída e schema (teste)",
+      "points": [
+        "Formato candidato: objeto com fact_ids, contendo IDs válidos e únicos do snapshot. A seleção inteira é rejeitada se um ID for inválido.",
+        "O schema formal aparece em testes. O runtime aplica checagem manual da forma, tipos e pertencimento."
+      ]
+    },
+    {
+      "id": "A13",
+      "title": "Guardrails",
+      "points": [
+        "Guardrails de pergunta antecedem a seleção. Depois há validação dos IDs, regras determinísticas e resposta padrão.",
+        "A cobertura observada é delimitada pelo harness; as regras de bloqueio podem falhar em inputs fora do conjunto."
+      ]
+    },
+    {
+      "id": "A14",
+      "title": "Metodologia de avaliação (GS-APP, dois tracks)",
+      "points": [
+        "GS-APP é o track do app (23 dev e 30 held-out, revisados). DS-01 é extração, recuperação e segurança da pesquisa.",
+        "Analyze → Measure → Improve. Check exato de IDs e ramo, revisão de erros e regressões propostas. A calibração de judge não se aplica à métrica atual."
+      ]
+    },
+    {
+      "id": "A15",
+      "title": "Configurações de benchmark",
+      "points": [
+        "B01 regras, B02 modelo, B03 pipeline. Uma execução local por variante sobre GS-APP v0.1, com condições registradas nos metadados.",
+        "S01 × S05 compara braços de um experimento de produto proposto. Retenção exige um piloto com cobertura suficiente."
+      ]
+    },
+    {
+      "id": "A16",
+      "title": "Resultados detalhados de avaliação",
+      "points": [
+        "GS-APP, todos os 53 casos: B01 33/53, B02 32/53, B03 39/53. Ver evaluation/results/summary.json para os splits, denominadores e IC de Wilson.",
+        "Pesquisa provisória: 13/20 passes de fixture, 9/10 extrações exatas, F1 0,950. Held-out contaminado. Tarefas e datasets impedem comparação com o app."
+      ]
+    },
+    {
+      "id": "A17",
+      "title": "Casos de falha",
+      "points": [
+        "GSAPP-013 exemplifica seleção de fatos em excesso no harness. Presença de ID válido e relevância são critérios diferentes.",
+        "As correções propostas ainda exigem regressão nas mesmas variantes. Ver evaluation/results/failure-analysis.md para entradas, resultados e categorias."
+      ]
+    },
+    {
+      "id": "A18",
+      "title": "Registro de skills e ferramentas",
+      "points": [
+        "O registro distingue instalado, executado, artefato gerado, verificado, medido e proposto. Manifesto ou ferramenta no PATH não mede ganho.",
+        "Ver docs/evidence/skills-registry.md para cada vínculo histórico. Use de apresentação e use do app têm evidências próprias."
+      ]
+    },
+    {
+      "id": "A19",
+      "title": "Orquestração de agentes",
+      "points": [
+        "G04 humano → autores de cenas com ownership por arquivo → integração → revisão e QA.",
+        "Os agentes implementam e revisam. Decisões de escopo, validação visual e julgamento da contribuição pertencem ao candidato."
+      ]
+    },
+    {
+      "id": "A20",
+      "title": "Registro de evidências",
+      "points": [
+        "A lista abaixo mostra as evidências citadas pela cena atual. Registro completo em docs/evidence/registry.yaml."
+      ]
+    },
+    {
+      "id": "A21",
+      "title": "Eficiência de desenvolvimento",
+      "points": [
+        "RTK estima redução de saída do terminal. Ganho causal no LastMile exigiria condições comparáveis e tokens reais do provedor.",
+        "Oxide é integração de shell. Contexto curto e tarefas com ownership foram usados na implementação da apresentação."
+      ]
+    },
+    {
+      "id": "A22",
+      "title": "Licenças de terceiros",
+      "points": [
+        "Open Slide e Motion usam MIT. React usa MIT. Remotion tem termos próprios, com elegibilidade para o caso individual; confira o inventário.",
+        "Anything2Explainer orienta conceitos visuais. A apresentação usa implementação original, sem copiar templates, assets ou trechos dos PDFs."
+      ]
+    },
+    {
+      "id": "A23",
+      "title": "Literatura e decisões",
+      "points": [
+        "REF-01 · Intent/Constraints/Verification pp. 23–25 e verificação pp. 296–299 → OpenSpec e critérios por cena. Evidências EV-D11-004/009; verificar tarefas e testes. Método aplicado ao deck, sem ganho histórico medido.",
+        "REF-02 · ADL pp. 43–56 e fitness pp. 100–101, 151–152 → declaração de dependências e testes do app. EV-D12-006/007 e EV-G05-S04-FITNESS; análise de imports e ownership tem alcance estrutural.",
+        "REF-03 · Analyze/Measure/Improve pp. 32–36, codificação pp. 69, 75–82, avaliadores pp. 128–143 → taxonomia e check deterministic de IDs. EV-D13-004/012 e EV-EVAL-B03-GSAPP-013; amostra sintética, sem judge calibrado.",
+        "Páginas e trechos constam de docs/literature-map.md; as edições completas não estavam disponíveis para a conferência final."
+      ]
+    }
+  ]
+}

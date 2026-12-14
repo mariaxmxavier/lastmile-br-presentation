@@ -1,6 +1,6 @@
 # Evaluation harness (GS-APP, track A)
 
-Isolated harness for the app fact-selection task (decision D-07). It imports the unmodified `lastmile-br` assistant code through `sys.path` (read-only) and scores it on `golden/gs-app-v0.1.jsonl` (DRAFT_UNREVIEWED).
+Isolated harness for the app fact-selection task (decision D-07). It imports the unmodified `lastmile-br` assistant code through `sys.path` (read-only) and scores it on `golden/gs-app-v0.1.jsonl` (REVIEWED: user approved 2026-12-14, see `golden/review.md`).
 
 ## Variants
 | id | what runs |

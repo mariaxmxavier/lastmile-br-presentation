@@ -4,6 +4,8 @@ Sources: discovery reports D01-D15 (docs/discovery/). Repos: lastmile-br@264e77f
 
 Update 2026-12-14 (F2): research re-baselined to lastmile-research@ac99292 by D16 (EV-D16-001). Rows 5, 8 and 9, X09, X10, X31, R3 and section 3 now reflect D16 and the approved human decisions D-01..D-08. Presentation repo committed at 015a056 (D-08).
 
+Update 2026-12-14 (G03-review-2 fixes): research re-baselined again to lastmile-research@b828c4e by D17 (19 commits after ac99292; datasets and provisional results unchanged, evaluator code moved; EV-D17-001..012). X31 resolved by EV-D17-003; X32 added (EV-D17-008). App harness results now have registry rows EV-EVAL-* (N2). R13 wording aligned to "2-4".
+
 Precedence rule: research docs > research data > product specs > evaluation artifacts > executable code > recorded test runs > V2 specs. A research update does not prove that the app implements it.
 
 Classes: IMPLEMENTED, VERIFIED, MEASURED, RESEARCH, SIMULATED, PROPOSED, UNVERIFIED. "unavailable" means no evidence exists. It does not mean zero.
@@ -20,7 +22,7 @@ Columns: Existing app (lastmile-br@264e77f) | Updated research (lastmile-researc
 | 2 | API contracts (16 ops, 4 OpenAPI 3.1) | IMPLEMENTED (EV-D01-008) | n/a | n/a | Contract/router parity test exists, not run (EV-D12-106) | unavailable |
 | 3 | Route state machine | IMPLEMENTED (EV-D01-016) | n/a | n/a | Unit tests exist, not run (EV-D03-002) | unavailable |
 | 4 | Gamification: fidelidade 8/13, OURO 400 / DIAMANTE 850, ranking 1.0/1.2/1.5 | IMPLEMENTED (EV-D01-017, EV-D01-019) | Research proposes targeted add-on, not fixed (EV-D07-014, PROPOSED) | Synthetic S05 reward rule makes all deliveries eligible, 0.50/1.00/1.50 BRL (EV-D07-013, SIMULATED) | none | Named in V2 README only (EV-D08-004, PROPOSED) |
-| 5 | Courier assistant (LLM) | Qwen3-0.6B in-process; it selects fact IDs and fixed templates render the reply (EV-D02-001, EV-D02-028). Default-on (EV-D01-028) | Golden cases: 10 extraction, 5 retrieval, 5 safety (EV-D06-009) | 20 research golden cases (DS-01, report extraction task, not the app's fact-ID task). Approval recorded 2026-12-14 (EV-D07-031), but the provisional results list them as pending: review status UNVERIFIED (EV-D16-011). App set GS-APP: PROPOSED (D-02) | App: one "real run" in prose only, UNVERIFIED (EV-D02-033, EV-D03-011). Keyword rules can give the same answers as the model (EV-D02-013). App quality metrics unavailable (EV-D02-044) until B01-B03 run on GS-APP (D-07) | "AI-powered courier assistance" one-liner (EV-D08-004) |
+| 5 | Courier assistant (LLM) | Qwen3-0.6B in-process; it selects fact IDs and fixed templates render the reply (EV-D02-001, EV-D02-028). Default-on (EV-D01-028) | Golden cases: 10 extraction, 5 retrieval, 5 safety (EV-D06-009) | 20 research golden cases (DS-01, report extraction task, not the app's fact-ID task). Approval recorded 2026-12-14 (EV-D07-031), recorded again in bc7de86; the provisional results header listing them as pending is stale (EV-D16-011 superseded by EV-D17-003). App set GS-APP: 53 cases reviewed by the user 2026-12-14 (D-10) | App: one "real run" in prose only, UNVERIFIED (EV-D02-033, EV-D03-011). Keyword rules can give the same answers as the model (EV-D02-013). App quality metrics unavailable (EV-D02-044) until B01-B03 run on GS-APP (D-07) | "AI-powered courier assistance" one-liner (EV-D08-004) |
 | 6 | "RAG" | No retrieval: no embeddings, no vector index, no retriever (EV-D02-018). It is grounded fact selection | Retrieval cases in golden set (EV-D06-009) | 5 retrieval golden cases | none | unavailable |
 | 7 | Guardrails / PII | Deterministic regex: 2 jailbreak families vs 8 classes in prompt.json (EV-D02-024). PIIMiddleware runtime use UNVERIFIED (EV-D01-029). Last cache shows 2 PII cases failed (EV-D03-007) | Safety golden cases (5) | 5 safety cases | none | unavailable |
 | 8 | AI evaluation (DeepEval, G-Eval, judge) | No eval metrics in repo (EV-D03-015) | Provisional DeepEval harness and results now committed (7de7a40..ac99292, EV-D16-001, EV-D16-002). Research pipeline, `llama3.2:3b`, PROVISIONAL: schema 20/20, fixture rules 7/20, extraction exact 3/10, mean field F1 0.550 (n=10), flagged 13/20 (EV-D16-003, EV-D16-004). Deterministic metric, no LLM judge; G-Eval blocked (EV-D16-009). Held-out contaminated (EV-D16-010). Results predate HEAD harness, no generation metadata (EV-D16-012, EV-D16-013) | n/a | App: none yet. Research run is RESEARCH/PROVISIONAL, not EVAL. No TPR/TNR, kappa or CI (D13) | "AI evaluation" one-liner |
@@ -78,7 +80,8 @@ R = resolution applied under the precedence rule, or a decision escalated to the
 | X28 | ADL scope (backend) vs architecture.mmd (includes frontend) | EV-D12-113 | The ADL governs and the diagram is illustrative. Frontend is ungoverned |
 | X29 | Port 8000 used by both mock_api and the standalone assistant | D15 | Demo uses mock_api only |
 | X30 | SDD ledger BASE 12045c39 ≠ HEAD 264e77f | D11 | The ledger predates HEAD. Do not cite it as HEAD state |
-| X31 | cases.jsonl shows approved x20 vs provisional results "0 approved, 20 pending" | EV-D16-011 | Unresolved. User must confirm before calling the research gold labels human-approved |
+| X31 | cases.jsonl shows approved x20 vs provisional results "0 approved, 20 pending" | EV-D16-011, EV-D17-003 | Resolved (D17): approval recorded in bc7de86 and the case files; the results header is stale. Say "approval recorded; results header stale" |
+| X32 | Spec/plan say Qwen3 8B generated the remaining courier reports vs reports.jsonl 100/100 llama3.2:3b | EV-D17-008 | Unresolved. Do not claim Qwen3 provenance for any report until the user confirms |
 
 ---
 
@@ -116,7 +119,7 @@ R = resolution applied under the precedence rule, or a decision escalated to the
 | R10 | Synthetic reward rule shown as product policy | Medium | Policy = targeted (PROPOSED). The simulation diverges |
 | R11 | Licence exposure (LaDe, Meituan, UserSim, anything2explainer, Kaggle) | Medium | Methodology mentions only. No data on slides. Reimplement concepts, do not copy code |
 | R12 | V2 shown as a planned architecture | Medium | One labelled PROPOSED line, or omit |
-| R13 | "Spec-driven, verified workflow" | Medium | Checkboxes and a local ledger are not verification. Say "spec-driven; verification layers 3-4 absent" |
+| R13 | "Spec-driven, verified workflow" | Medium | Checkboxes and a local ledger are not verification. Say "spec-driven; verification layers 2-4 absent" |
 | R14 | Token-savings numbers presented as provider tokens | Low | Label "RTK estimate (bytes/4)" or omit |
 | R15 | Live demo failure (iframe headers, port 8000 clash, Qwen download, local_files_only) | High | Use captures plus fixture mode as fallback. Live app only in Scene 14. Verify headers beforehand |
 | R16 | Deck deps (Remotion Player / Motion) breaking the Open Slide rules | Medium | Get the candidate's decision. Default to no new deps |
@@ -131,7 +134,8 @@ R = resolution applied under the precedence rule, or a decision escalated to the
 - Domain rules for route states, fidelidade, tiers and ranking are coded (IMPLEMENTED).
 - Kaggle-derived pipeline: 378,843 deliveries; 28/28 integrity checks passed in the recorded run; seed 42 (MEASURED / IMPLEMENTED).
 - Small LLM (Qwen3-0.6B, local) used only to select facts, behind template output and deterministic guardrails (IMPLEMENTED; quality unavailable).
-- Research validator and 7 unit tests pass (VERIFIED). The 20 research golden cases exist; call them human-approved only after EV-D16-011 is confirmed.
+- Research validator and 7 unit tests pass (VERIFIED). The 20 research golden cases exist; user approval is recorded (bc7de86, EV-D17-003); the provisional results header is stale.
+- App harness B01-B03 on GS-APP v0.1 (53 cases, reviewed by the user 2026-12-14, D-10): MEASURED, cited via EV-EVAL-* rows (e.g. pass 33/32/39 of 53; B03 vs B01 not significant).
 - Research provisional run (llama3.2:3b, research pipeline): extraction exact 3/10, mean field F1 0.550, held-out contaminated (RESEARCH, PROVISIONAL, EV-D16-003, EV-D16-004, EV-D16-010).
 - 32,0% of app couriers (main job) used 2+ apps (SIDRA 10070, MEASURED sample).
 - D30 retention metric is defined as a proposal with explicit unknown-bounds handling (PROPOSED).

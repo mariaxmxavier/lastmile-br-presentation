@@ -107,12 +107,12 @@ No check below has been run in this task. Expected results are targets for the c
 
 | ID | Check | Class | Status | Gate? |
 |---|---|---|---|---|
-| FF-01 | ADL dependency edges (lastmile-br) | EMPIRICAL-DET | EXISTS, run UNVERIFIED | yes, on lastmile-br |
-| FF-02 | Store ownership (lastmile-br) | EMPIRICAL-DET | EXISTS, run UNVERIFIED | yes, on lastmile-br |
-| FF-03 | Contract and router parity (lastmile-br) | EMPIRICAL-DET | EXISTS, run UNVERIFIED | yes, on lastmile-br |
+| FF-01 | ADL dependency edges (lastmile-br) | EMPIRICAL-DET | PASS at app 264e77f (4 tests across FF-01–03) | yes, on lastmile-br |
+| FF-02 | Store ownership (lastmile-br) | EMPIRICAL-DET | PASS at app 264e77f (4 tests across FF-01–03) | yes, on lastmile-br |
+| FF-03 | Contract and router parity (lastmile-br) | EMPIRICAL-DET | PASS at app 264e77f (4 tests across FF-01–03) | yes, on lastmile-br |
 | FF-04 | Frontend paths in OpenAPI | EMPIRICAL-DET | PROPOSED | after build |
-| FF-05 | Offline and Scene 14 demo contract (deck) | EMPIRICAL-DET | PROPOSED | yes, on deck build |
-| FF-06 | Evidence IDs and source of truth (deck) | EMPIRICAL-DET | PROPOSED | yes, after registry |
+| FF-05 | Offline and Scene 14 demo contract (deck) | EMPIRICAL-DET | PASS in Chromium (scripts/verify-deck.mjs, verify-demo.mjs) | yes, on deck build |
+| FF-06 | Evidence IDs and source of truth (deck) | EMPIRICAL-DET | PASS for ID referential integrity (scripts/export_deck_evidence.py) | yes, after registry |
 | FF-07 | Numeric-claim lint (deck) | EMPIRICAL-DET | PROPOSED | yes, after registry |
 | AB-01 | Narrative-to-evidence review | INTERACTIVE | PROPOSED | no (advisory) |
 

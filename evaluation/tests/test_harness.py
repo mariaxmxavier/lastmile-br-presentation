@@ -49,7 +49,8 @@ def test_golden_expected_ids_present_in_snapshot():
 
 
 def _stable(rows):
-    return [{k: v for k, v in r.items() if k != "latency_ms"} for r in rows]
+    run_metadata = {"latency_ms", "started_utc"}
+    return [{key: value for key, value in row.items() if key not in run_metadata} for row in rows]
 
 
 def test_b01_deterministic():

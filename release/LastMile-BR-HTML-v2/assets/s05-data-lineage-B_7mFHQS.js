@@ -1,0 +1,70 @@
+import{n as e,r as t}from"./dist-D_tImTmO.js";import{H as n,I as r}from"./index-zAGoceTs.js";var i=n({default:()=>m,design:()=>c,meta:()=>p,notes:()=>h}),a=r(),o=`#0b0c11`,s=`#ea1d2c`,c={palette:{bg:o,text:`#fff`,accent:s},fonts:{display:`"Barlow Condensed", "Arial Narrow", sans-serif`,body:`-apple-system, "Segoe UI", Roboto, system-ui, sans-serif`},typeScale:{hero:90,body:25},radius:16},l=`
+.s05 {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 56px 80px 92px;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  background: ${o} radial-gradient(#ffffff12 1.5px, transparent 1.6px) 0 0 / 36px 36px;
+  font-family: var(--osd-font-body);
+}
+.s05, .s05 * { box-sizing: border-box; }
+.s05 [data-osd-step] { flex-shrink: 0; }
+.s05 .chapter, .s05 .lane-label {
+  margin: 0;
+  color: #c2c5cf;
+  font-size: 22px;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+.s05 h1 {
+  margin: 10px 0 0;
+  font: 800 76px/1.05 var(--osd-font-display);
+  text-transform: uppercase;
+}
+.s05 h1 strong { color: ${s}; }
+.s05 .lane-header {
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+  margin-bottom: 12px;
+}
+.s05 .lane-header h2 { margin: 0; font-size: 32px; }
+.s05 .lane-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr) 58px minmax(0, 1fr);
+  align-items: center;
+}
+.s05 .flow-card {
+  align-self: stretch;
+  padding: 19px 23px;
+  min-height: 156px;
+  border: 2px solid #717681;
+  border-radius: 16px;
+  background: #15161d;
+}
+.s05 .lane[data-synthetic="true"] .flow-card { border-style: dashed; border-color: #aeb2bd; }
+.s05 .flow-card h3 { margin: 0 0 8px; font-size: 31px; line-height: 1.05; }
+.s05 .flow-card p { margin: 0; font-size: 27px; line-height: 1.25; color: #eeeef1; }
+.s05 .flow-arrow { justify-self: center; display: block; width: 34px; height: 24px; color: #b1b7c5; }
+.s05 .limit {
+  padding: 15px 21px;
+  border-left: 5px solid ${s};
+  background: #171820;
+  font-size: 28px;
+  line-height: 1.3;
+}
+.s05 [data-osd-step="revealed"] .enter { animation: s05-enter 420ms cubic-bezier(.2,.75,.25,1) both; }
+@keyframes s05-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .s05 [data-osd-step="revealed"] .enter { animation: none; }
+}
+`,u=()=>(0,a.jsx)(`svg`,{"aria-hidden":`true`,className:`flow-arrow`,viewBox:`0 0 34 24`,children:(0,a.jsx)(`path`,{d:`M2 12h29m-9-8 9 8-9 8`,fill:`none`,stroke:`currentColor`,strokeWidth:`2.5`})}),d=({title:e,text:t})=>(0,a.jsxs)(`article`,{className:`flow-card`,children:[(0,a.jsx)(`h3`,{children:e}),(0,a.jsx)(`p`,{children:t})]}),f=()=>(0,a.jsxs)(`section`,{className:`s05`,"aria-label":`Engenharia de dados e linhagem`,children:[(0,a.jsx)(`style`,{children:l}),(0,a.jsxs)(`header`,{children:[(0,a.jsx)(`p`,{className:`chapter`,children:`02 · ABORDAGEM · DADOS E LINHAGEM`}),(0,a.jsxs)(`h1`,{children:[`De onde vêm `,(0,a.jsx)(`strong`,{children:`os dados?`})]})]}),(0,a.jsxs)(t,{children:[(0,a.jsx)(e,{children:(0,a.jsxs)(`section`,{className:`lane enter`,children:[(0,a.jsxs)(`div`,{className:`lane-header`,children:[(0,a.jsx)(`h2`,{children:`Histórico para o app`}),(0,a.jsx)(`p`,{className:`lane-label`,children:`Exemplo ilustrativo · Delivery Center`})]}),(0,a.jsxs)(`div`,{className:`lane-flow`,children:[(0,a.jsx)(d,{title:`Registro de origem`,text:`Uma entrega vem com distância igual a 0 m.`}),(0,a.jsx)(u,{}),(0,a.jsx)(d,{title:`Preenchimento`,text:`A regra amostra uma distância da faixa da categoria. Exemplo: 2,4 km.`}),(0,a.jsx)(u,{}),(0,a.jsx)(d,{title:`Saída com origem`,text:`2,4 km · IMPUTADO. O rótulo distingue a estimativa da distância medida.`})]})]})}),(0,a.jsx)(e,{children:(0,a.jsxs)(`section`,{className:`lane enter`,"data-synthetic":`true`,children:[(0,a.jsxs)(`div`,{className:`lane-header`,children:[(0,a.jsx)(`h2`,{children:`Relatos sintéticos para pesquisa`}),(0,a.jsx)(`p`,{className:`lane-label`,children:`Exemplo ilustrativo · 100 textos no dataset`})]}),(0,a.jsxs)(`div`,{className:`lane-flow`,children:[(0,a.jsx)(d,{title:`Condição de teste`,text:`A entrada correta está sem confirmação.`}),(0,a.jsx)(u,{}),(0,a.jsx)(d,{title:`Relato gerado`,text:`“Cheguei, mas ainda não sei por onde entrar.”`}),(0,a.jsx)(u,{}),(0,a.jsx)(d,{title:`Revisão e validação`,text:`A frase deve preservar a dúvida. O validador checa formato e vínculo com a entrega.`})]})]})}),(0,a.jsx)(e,{children:(0,a.jsxs)(`aside`,{className:`limit enter`,children:[(0,a.jsx)(`strong`,{children:`O que os checks cobrem`}),` · Formato, regras e vínculos dos registros. Confirmar as condições reais da entrega exige observação em campo.`]})})]})]}),p={title:`S05 · Engenharia de dados e linhagem`,theme:`lastmile-ifood`,createdAt:`2026-12-14T15:00:00.000Z`},m=[f],h=[`[0 · tese, ~1 min] A mesma palavra “dado” cobre coisas diferentes. Eu preservo a origem e marco o que foi derivado, imputado ou sintetizado. Estas trilhas atendem a propósitos diferentes.
+
+[1 · app] Exemplo ilustrativo: se a base contém 0 m, a regra amostra uma distância plausível da faixa da categoria e grava a origem como IMPUTED. O valor de 2,4 km é só didático. O pipeline histórico parte da base Delivery Center. A permissão de reuso segue em aberto, por isso só mostro agregados e a linhagem. Em lastmile-br@264e77f, a cadeia tem 12 estágios e seed 42 para NumPy e Faker. O snapshot registra 28 checks de integridade aprovados e 378.843 linhas de entrega processadas. Parte dos campos foi imputada e mantém o rótulo. O GPS gera dois pontos por entrega e os chats foram gerados com templates Faker pt_BR. As saídas processadas são regeneradas e ficam fora do Git. Os checks têm snapshot sem timestamp e a reprodução exata pode variar entre versões de dependências. (EV-D04-005, EV-D04-007, EV-D04-008, EV-D04-009, EV-D04-011, EV-D04-017, EV-D04-021, EV-D04-025, EV-D04-028)
+
+[2 · pesquisa] Exemplo ilustrativo: a categoria de informação ausente vira “Cheguei, mas ainda não sei por onde entrar”. A revisão verifica se o texto preserva a dúvida, sem confirmar uma entrada. O dataset de pesquisa v1.0.0 em lastmile-research@759072a introduz entradas sintéticas para cobertura funcional. A renovação dos relatos preservou os fatos sintéticos, IDs, categorias e vínculos. O registro descreve cinco agentes geradores e cinco revisores separados por categoria, todos gpt-6-luna, para 100 redações v4 distintas, com dez controles negativos rejeitados. O grafo aplicou validação de schema, filtros textuais e checagem de cópia. O manifesto e as linhas gravadas documentam modelo, versão e SHA-256 do prompt; a validação checa vínculos com fatos e entregas. O README registra 71 testes no último run completo. Revisão por agentes e controles sintéticos dão evidência de cobertura, sem verificar os fatos no mundo real. (EV-S05-REPORTS-V4, EV-S05-RESEARCH-TESTS)
+
+[3 · limite] Esses controles verificam contratos e a coerência dos arquivos. A qualidade do modelo precisa de um conjunto de avaliação próprio. A falta de microdados recentes por tentativa limita qualquer validação das distribuições sintéticas. O apêndice registra as fontes, a linhagem e as lacunas (A03–A05).`];export{m as default,c as design,p as meta,h as notes,i as t};

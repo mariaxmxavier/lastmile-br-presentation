@@ -122,9 +122,9 @@ data_ownership:
   - {store: delivery TinyDB (gps_events, chats, route conversations), owner: delivery}
   - {store: gamification SQLite, owner: gamification}
   - {store: assistant TinyDB (conversations), owner: assistant}
-  notes:
-    - "store ownership is checked by FF-02 (literal filename match); run UNVERIFIED"
-    - "frontend holds no store"
+data_ownership_notes:
+  - "store ownership checked by FF-02 (literal filename match); verified at 264e77f, EV-G05-S04-FITNESS"
+  - "frontend holds no store"
 
 conflicts:          # as-built inconsistencies, cited for the deck; none resolved here
   - {id: C-PORT, summary: "port 8000 used by mock_api (localhost) and services/assistant (127.0.0.1); both cannot run together", evidence: EV-D15 contradictions}

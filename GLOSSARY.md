@@ -36,7 +36,7 @@ Terms 1-6 reused verbatim from `lastmile-research@85c5840 GLOSSARY.md`. Others a
 
 ## Product and engineering terms
 
-**D30 retention**: Share of D0-allocated couriers with D30 closed who have >=1 verified iFood delivery in D24-D30. PROPOSED (EV-D07-001). Baseline unavailable.
+**D30 retention**: Share of eligible couriers allocated at local D0 whose D30 window closed and who completed at least one verified iFood delivery on local days D24–D30 inclusive. The denominator includes dropouts. Incomplete data without a verified return yields an unknown classification, with confirmed-only and upper-bound estimates. Proposed protocol (EV-D07-001); baseline unavailable.
 **Cohort (D0)**: Couriers allocated on day 0 of the experiment (EV-D07-001).
 **S01 / S05**: Product scenarios compared as whole packages; effect not attributable to one feature (EV-D07-009). Not the same as Q11.2 S1-S4.
 **Grounded fact selection**: Model picks fact IDs from a prepared snapshot; templates render the answer. Not RAG (EV-D02-018, EV-D02-028).

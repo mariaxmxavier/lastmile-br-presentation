@@ -1,15 +1,15 @@
 # Presentation (iFood GenAI 2027 interview deck) architecture description
 # Scope: the deck build and runtime, under F:/repos/ifood/lastmile-br-presentation.
-# Status: PLANNED. my-deck/slides has only the Open Slide sample (getting-started) as of 4f82f03 (EV-D12-205, EV-D12-206).
+# Status: AS_BUILT for implemented components; verification details in docs/qa/report.md.
 # Spec basis: docs/prompts/slide_build.md (v1.1.0 §07.1, §07.5, §15.1, §15.3, §16, AC15, AC17, G08).
-# Presentation repo tracks only .gitignore and README.md (EV-D12-208): deck artifacts have no commit anchor yet.
+# Architecture describes the integrated local deck sources.
 
 schema: presentation.adl/v1
-status_class: PROPOSED           # all components below are planned unless marked IMPLEMENTED
+status_class: AS_BUILT
 
 source:
   repo: lastmile-br-presentation
-  head: 4f82f03
+  base_commit: a8e67d7
   deck_root: my-deck
   discovery_refs: [D10, D12, D15]
 
@@ -24,8 +24,8 @@ hard_constraints:
     check: FF-05
   - id: H-NO-NEW-DEPS
     rule: "my-deck CLAUDE.md and slide-authoring SKILL forbid new dependencies beyond react and @open-slide/core"
-    status: BLOCKED_PENDING_DECISION
-    conflict: "spec v1.1.0 §07.1/§15.3 requires Remotion Player and Motion (D10 BLOCKER)"
+    status: APPROVED_EXCEPTION
+    exception: "D-01 allows Remotion Player, its runtime and Motion. Playwright is a development-time verification dependency per specification."
   - id: H-NO-CODE-IMPORT
     rule: "do not import my-video or anything2explainer code; reimplement concepts only"
     basis: "anything2explainer PolyForm Noncommercial 1.0.0 (EV-D10-015); my-video UNLICENSED (EV-D10-010)"
@@ -38,54 +38,53 @@ components:
   - id: open_slide_shell
     owns: [navigation, slide routing, page transitions (native SlideTransition, MorphElement), speaker notes display]
     package: "@open-slide/core ^2.6.0"     # my-deck/package.json:12-16 (EV-D10-001); not installed, no lockfile
-    status: PLANNED
-    notes: "Open Slide contract per D10; sample page getting-started only"
+    status: IMPLEMENTED
+    entry: my-deck/slides/lastmile/index.tsx
 
   - id: slide_scenes
     path: my-deck/slides/<id>/index.tsx
     count: 14                              # slide_build.md §08.2 (about line 473)
     chapters: 5
     owns: [React state per scene, stepped reveals, SVG diagrams inline]
-    status: PLANNED
+    status: IMPLEMENTED
 
   - id: svg_diagrams
     owns: "architecture, data-flow and metric diagrams as inline SVG (no external renderer)"
-    status: PLANNED
+    status: IMPLEMENTED
 
   - id: motion_layer
-    owns: "CSS keyframes by default; Motion library only if H-NO-NEW-DEPS decision approves it"
-    status: BLOCKED_PENDING_DECISION
-    default: "CSS keyframes + SVG + native SlideTransition/MorphElement (D10 recommendation)"
+    owns: "CSS/SVG scene motion and Motion transitions inside the React appendix"
+    status: IMPLEMENTED
 
   - id: remotion_player
-    owns: "optional animated frames inside Scene pages, only if approved as exception"
-    status: BLOCKED_PENDING_DECISION
+    owns: "presenter-triggered frame animation inside S09"
+    status: IMPLEMENTED
     constraints:
-      - "React version pinned to match my-deck (^19.2.8 vs my-video 19.3.1 mismatch, EV-D10-014)"
+      - "Player and runtime pinned to 4.0.549; single React runtime resolved from lockfile"
       - "do not import my-video composition; new Player-only composition inside my-deck"
-    default: "not used"
 
   - id: evidence_registry
     owns: "evidence IDs (EV-<Dxx>-<nnn>), class labels, locators (repo@commit, path, line)"
     source_material: "docs/discovery/D01..D15.md"
-    status: PROPOSED
-    location: "docs/architecture/ or docs/evidence/ (to decide; not created in S03)"
+    status: IMPLEMENTED
+    location: docs/evidence/registry.yaml
     rule: "every number and claim on a slide references one registry ID"
 
   - id: eval_harness
     isolation: "separate directory and process; not imported by deck runtime"
-    source_of_truth: "lastmile-research (docs and dataset), read at build time only"
-    status: PLANNED
-    notes: "DeepEval results UNVERIFIED (EV-D06-013); no tracked eval code"
-    allowed_deck_outputs: "golden-set counts and approval dates with class labels; no judge scores unless run exists"
+    location: "evaluation/ (this repo); reads lastmile-br@264e77f read-only"
+    source_of_truth: "evaluation/results/ (app track, GS-APP v0.1 reviewed 2026-12-14, D-10); lastmile-research@759072a docs/ai-evaluation/ (research track, read-only)"
+    status: IMPLEMENTED
+    notes: "App harness B01-B03 run once per variant. EV-RESEARCH-GOLD-RUN is the separate exploratory research track; deterministic fixture metric, contaminated hold-out, no LLM judge."
+    allowed_deck_outputs: "app-track metrics via EV-EVAL-* with n and CI; research numbers only in S11 with PROVISIONAL label; never compare tracks; no judge scores"
 
   - id: demo_frame
     location: "Scene 14 only"
-    target: "LastMile frontend (live Next dev) or pre-recorded capture"
-    status: PLANNED
+    target: "Local LastMile frontend or labeled static capture of the real app"
+    status: IMPLEMENTED
     constraints:
-      - "frame embedding UNVERIFIED: lastmile-br sets no X-Frame-Options or frame-ancestors (EV-D15-010), served headers not observed"
-      - "fallback required: browser tab or capture; fixture mode works without backend"
+      - "iframe mounts only after presenter activation; see acceptance verification"
+      - "fallback order: separate tab, then labeled static capture"
       - "lastmile-br runtime needs port 8000 (mock_api) and 3000 (Next); see as-built C-PORT"
 
 data_flow:
@@ -95,7 +94,7 @@ data_flow:
   - "demo_frame (Scene 14 only) -> lastmile-br frontend at runtime; not in static bundle"
 
 forbidden_edges:
-  - "slide_scenes -> any external URL (H-OFFLINE)"
+  - "automatic requests to external origins from slide_scenes (H-OFFLINE)"
   - "eval_harness -> slide_scenes runtime import"
   - "my-deck -> my-video or anything2explainer code import (H-NO-CODE-IMPORT)"
   - "demo_frame in any scene other than 14 (H-DEMO-SCENE14)"

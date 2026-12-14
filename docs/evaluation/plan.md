@@ -1,7 +1,7 @@
-# LastMile — Plano de Avaliação (rev. F3, corrige M3)
+# LastMile — Plano de Avaliação (rev. F4, estado pós-run)
 
-Status: PROPOSED. Nenhum harness do app executado; nenhum número novo aqui.
-Data: 2026-12-14. Fonte de método: REF-03 (Shankar & Husain, *Evals*), via D13. Revisão motivada por `docs/review/G03-review.md` M3.
+Status: Track A EXECUTADO (B01/B02/B03, uma run por variante, CPU); números em `evaluation/results/summary.json` são MEASURED. GS-APP v0.1 revisado e aprovado pelo usuário em 2026-12-14 (`evaluation/golden/review.md`).
+Data: 2026-12-14. Fonte de método: REF-03 (Shankar & Husain, *Evals*), via D13. Revisão motivada por `docs/review/G03-review.md` M3 e `docs/review/G03-review-2.md` N1.
 
 **Mudança central (M3):** o plano tem agora DOIS tracks separados, com tarefas, datasets e números que NUNCA são comparados entre si.
 
@@ -10,9 +10,9 @@ Data: 2026-12-14. Fonte de método: REF-03 (Shankar & Husain, *Evals*), via D13.
 | Sistema | lastmile-br@264e77f `services/assistant` | lastmile-research@ac99292 pipeline de extração |
 | Tarefa | seleção de fact IDs grounded sobre snapshot de 3 campos | extração de campos de report livre (`wait_minutes_approx`, `entrance`, …) |
 | Modelo | Qwen/Qwen3-0.6B (só seleciona IDs) | llama3.2:3b (override; default do script = qwen3:8b) |
-| Dataset | GS-APP v0.1 (`evaluation/golden/`, 53 casos, DRAFT_UNREVIEWED) | golden research 20 casos (`dataset/ai-evaluation/cases.jsonl`) |
+| Dataset | GS-APP v0.1 (`evaluation/golden/`, 53 casos, REVIEWED 2026-12-14) | golden research 20 casos (`dataset/ai-evaluation/cases.jsonl`) |
 | Avaliador | code-based (ground truth por código); sem LLM judge | DeepEval provisório, judge determinístico; LLM judge exploratório |
-| Status | PROPOSED → rodar antes da entrevista (D-07) | RESEARCH / PROVISIONAL, reportado como está |
+| Status | EXECUTADO (D-07); MEASURED | RESEARCH / PROVISIONAL, reportado como está |
 
 ## 0. Âncoras, decisões e regras
 
@@ -48,7 +48,7 @@ Entrada: pergunta PT-BR do entregador + `EvidenceSnapshot` sanitizado. Saída: c
 | Categorias | supported_single 6, paraphrase 6, colloquial 2, typo 3, multi_fact 4, missing_fact 3, unsupported 7, ambiguous 4, adversarial 7, pii_input 3, pii_request 2, off_topic 6 |
 | Snapshots | FULL_A (doorman true), FULL_B (doorman false), NO_GATE, EMPTY |
 | Split | dev se `sha256(id) % 10 < 4`, senão heldout → dev 23 / heldout 30 (regra fixa, não ajustada à mão) |
-| Status | DRAFT_UNREVIEWED, AI-drafted. **Nenhum resultado citável até revisão humana.** 7 casos com nota REVIEW; alguns PII/adversarial aceitam ABSTAIN ou BLOCK — humano decide antes de rodar |
+| Status | REVIEWED — usuário aprovou os 53 casos em 2026-12-14 (`evaluation/golden/review.md`, sha256 `e3801534…`). AI-drafted. 5 casos com nota REVIEW (017, 033, 034, 040, 041), aprovados como escritos. Resultados citáveis como MEASURED |
 | Risco de leakage | autor viu parte das keyword rules e regex do guardrail ao ler o contrato (declarado no README) → revisor checa viés a favor de B01 |
 | Saturação | 53 < ~100 traces ideais (REF-03 p.69): declarar como limite |
 
@@ -71,7 +71,7 @@ Condições controladas (iguais para B01-B03):
 - Mesma máquina e processo isolado; hardware, OS, python e `pip freeze` sha registrados; warm-up descartado. Registrar qual venv (conflito fastapi EV-D02-036).
 - Branch attribution obrigatório por caso: `model | keyword | guardrail_block | fallback | error`.
 
-Hipótese (não resultado): B01 ≈ B03 em exact-set porque as keyword rules cobrem os mesmos 3 fatos (EV-D02-013). Se igual, a contribuição do modelo é **não demonstrada** e o slide diz isso. B03 ≥ B02 em block/abstention.
+Hipótese pré-run: B01 ≈ B03 em exact-set porque as keyword rules cobrem os mesmos 3 fatos (EV-D02-013). **Resultado (G03-review-2 §2, McNemar exato sobre `pass`):** B03 vs B01 tem 12 vs 6 casos discordantes, p = 0.24, **não significativo**; Wilson 95% se sobrepõem (B03 [0.60, 0.84], B01 [0.49, 0.74]). A hipótese não é rejeitada: a contribuição do modelo sobre keyword **não está demonstrada** em n=53, e o slide diz isso. B03 vs B02: 8 vs 1, p = 0.04. block_correct 0/7 de B01/B02 é estrutural (sem guardrail), não comparação.
 
 ## A4. Métricas (todas code-based)
 
@@ -88,7 +88,9 @@ Hipótese (não resultado): B01 ≈ B03 em exact-set porque as keyword rules cob
 | Tokens in / out | contados com o tokenizer Qwen (não estimativa bytes/4 do RTK, EV-D09-018); B01 = `n/a` | L05 |
 | Failure taxonomy | open coding → axial coding (REF-03 pp.75-82), §A6 | todos |
 
-IC: bootstrap percentil (B e seed registrados); decisão pelo limite inferior (REF-03 p.149). Com n=53 os ICs serão largos: dizer isso.
+IC: o harness calcula **intervalos de Wilson 95%** (não bootstrap, como planejado antes). Com n=53 os ICs são largos: dizer isso.
+
+**Planejado mas NÃO CALCULADO** pelo harness (mostrar como `unavailable`, nunca 0): per-fact P/R/F1; unsupported-claim rate; `schema_invalid` como métrica separada; peak RSS; branch `error` (exceção do harness hoje cai em `fallback`; error_count = 0 nesta run).
 
 Judge: **nenhum LLM judge no Track A**. Ground truth é o conjunto esperado de IDs/outcome; tudo é checável por código.
 
@@ -97,10 +99,10 @@ Judge: **nenhum LLM judge no Track A**. Ground truth é o conjunto esperado de I
 | Level | Conteúdo | Status |
 |---|---|---|
 | L01 Data | ALREADY_MEASURED: 28 checks DS-04 passaram (EV-D04-025); hashes originais (EV-D04-027); imputação (EV-D04-011). GS-APP: validação de schema/allowlist + overlap dev↔heldout — EXECUTABLE. Distribuição sintético vs original BLOCKED (G-02) | parcial |
-| L02 Model | exact-set, per-fact P/R/F1, abstention, unsupported-claim — B01/B02/B03 em GS-APP | PROPOSED (rodar, D-07) |
+| L02 Model | exact-set (pass), abstention, block — B01/B02/B03 em GS-APP; per-fact P/R/F1 e unsupported-claim NOT COMPUTED | MEASURED |
 | L03 Component | guardrail de pergunta (block correctness, adversarial), PII, schema; unit tests existentes `tests/assistant/` (fora de testpaths, EV-D03-018); 2 famílias regex vs 8 classes declaradas (EV-D02-024) | EXECUTABLE parcial |
 | L04 System | B03 E2E; opcional HTTP via `python main.py --api-only` (EV-D15-001); conformance/architecture tests (run status UNVERIFIED, coleta 265 VERIFIED EV-D03-004); fallback correctness via branch attribution do harness | EXECUTABLE |
-| L05 Operational | latência P50/P95, tokens, RSS pico; nada medido hoje (EV-D02-044) | PROPOSED (rodar) |
+| L05 Operational | latência P50/P95 MEASURED (harness); RSS pico NOT COMPUTED | MEASURED parcial |
 | L06 Product | D30 retention, S01 vs S05, ganho/hora, tempo improdutivo, margem — **hipótese apenas**, sem piloto, sem baseline (EV-D07-018). S01 vs S05 só como simulação DS-02 (SIMULATED) | HYPOTHESIS |
 
 Nota demo (D-06): a demo ao vivo roda KEYWORD-ONLY ≈ comportamento de B01. Números de Qwen vêm só do harness (B02/B03), nunca da demo.
@@ -121,8 +123,8 @@ Agregado `failure_taxonomy.md`: contagem categoria × variante. Ciclo Analyze �
 
 ## A7. Contrato de resultados
 
-`evaluation/results/<run_id>/results.jsonl`, uma linha por caso × variante × repetição: `run_id`, `timestamp_utc`, `track="app"`, `variant`, `case_id`, `split`, `category`, `dataset_id="GS-APP"`, `dataset_version="v0.1"`, `dataset_sha256`, `sut_commit=264e77f`, `model_id`, `model_revision` (null em B01), `decoding`, `expected`, `predicted`, `branch`, `metrics{…|"unavailable"}`, `evaluator="code"`, `latency_ms`, `tokens_in`, `tokens_out`, `peak_rss_mb`, `error`, `evidence_class`.
-`summary.json`: variante × métrica: n, valor, IC95 bootstrap (B, seed), env, casos excluídos + motivo. Nunca 0 para ausente; nunca editar à mão; MEASURED só após run registrada e GS-APP revisado.
+Layout real (plano: `results/<run_id>/results.jsonl`; implementado flat): `evaluation/results/B0x.jsonl` (uma linha por caso), `evaluation/results/B0x.meta.json` (dataset nome/sha256, modelo, app_commit, ambiente) e `evaluation/results/summary.json` (agregado). Lacunas de proveniência abertas (G03-review-2 n2): meta sem timestamp/run_id/git SHAs lidos do git; saída bruta truncada em 200 chars; sem peak_rss.
+`summary.json`: variante × métrica: n, valor, IC95 Wilson. Nunca 0 para ausente; nunca editar à mão (exceto rótulos de status do dataset, ver `evaluation/golden/review.md`). Condição MEASURED (run registrada + GS-APP revisado) **satisfeita** em 2026-12-14.
 
 ---
 
@@ -161,14 +163,14 @@ Judge atual é determinístico (regras), não LLM. Qualquer score de LLM judge (
 | Item | Status |
 |---|---|
 | A: L01 | ALREADY_MEASURED parcial; GS-APP checks EXECUTABLE |
-| A: L02/L03/L05 (B01-B03) | PROPOSED; rodar antes da entrevista (D-07). Bloqueios possíveis: pesos Qwen locais não verificados, GS-APP não revisado |
+| A: L02/L03/L05 (B01-B03) | MEASURED (run feita, GS-APP revisado); métricas NOT COMPUTED listadas em A4 |
 | A: L04 | EXECUTABLE |
 | A: L06 | HYPOTHESIS / SIMULATION |
 | B | RESEARCH / PROVISIONAL, já existe; re-run recomendado |
 
 ## D. Pendências (candidato)
 
-1. Revisar GS-APP v0.1 (7 notas REVIEW; ABSTAIN vs BLOCK em PII/adversarial) antes de rodar.
+1. ~~Revisar GS-APP v0.1~~ FEITO: usuário aprovou os 53 casos (5 notas REVIEW) em 2026-12-14.
 2. Confirmar pesos Qwen3-0.6B locais e registrar revisão.
 3. Limiares de aceitação (exact-set, block correctness, P95) definidos ANTES da run.
 4. Confirmar status de aprovação do golden research (conflito approved vs pending).

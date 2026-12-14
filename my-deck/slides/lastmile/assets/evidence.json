@@ -1,0 +1,1300 @@
+{
+  "evidence": [
+    {
+      "id": "EV-D01-001",
+      "claim": "Architecture declared as modular_monolith; mock_api is the composition root",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "openspec/courier-runtime.adl.yaml:1-8; services/mock_api/src/mock_api/app.py:360-364",
+      "limitations": "ADL is a declaration",
+      "scenes": [
+        "S04",
+        "S14"
+      ]
+    },
+    {
+      "id": "EV-D01-002",
+      "claim": "mock_api mounts users, delivery, assistant (2 routers) and gamification routers",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/mock_api/src/mock_api/app.py:360-364",
+      "limitations": "-",
+      "scenes": [
+        "S01"
+      ]
+    },
+    {
+      "id": "EV-D01-006",
+      "claim": "No cross-service imports in services/*/src (only .pytest_tmp fixtures excepted)",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/*/src/**/*.py (recursive grep)",
+      "limitations": "not a substitute for test_architecture",
+      "scenes": [
+        "S04"
+      ]
+    },
+    {
+      "id": "EV-D01-008",
+      "claim": "16 operations defined across 4 OpenAPI 3.1.0 v1.0.0 contracts",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/{users,delivery,gamification,assistant}/contract/openapi.yaml",
+      "limitations": "schemas not read",
+      "scenes": [
+        "S04"
+      ]
+    },
+    {
+      "id": "EV-D01-028",
+      "claim": "QwenLocalModel is enabled by default (env default '1')",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/mock_api/src/mock_api/app.py:218-225",
+      "limitations": "-",
+      "scenes": [
+        "S08",
+        "S14"
+      ]
+    },
+    {
+      "id": "EV-D01-035",
+      "claim": "Launcher starts API on :8000 and app on :3000; logs under src/output/<session-id>/",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "main.py L1-12; README.md 'Run the demo'",
+      "limitations": "src/output is gitignored",
+      "scenes": [
+        "S14"
+      ]
+    },
+    {
+      "id": "EV-D02-001",
+      "claim": "Only runtime LLM is Qwen/Qwen3-0.6B, loaded in-process by Transformers (local_files_only)",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/assistant/adapters/qwen/local_model.py:9-27,89-112",
+      "limitations": "grep not exhaustive over untracked files",
+      "scenes": [
+        "S03",
+        "S08"
+      ]
+    },
+    {
+      "id": "EV-D02-010",
+      "claim": "Model output contract: exact key fact_ids, unique strings, IDs must exist in snapshot; exceptions return []; first JSON object extracted",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/assistant/service_layer/nodes/analyser/node.py run_analyser, _parse_model_output",
+      "limitations": "-",
+      "scenes": [
+        "S03",
+        "S08",
+        "S09",
+        "S10"
+      ]
+    },
+    {
+      "id": "EV-D02-011",
+      "claim": "Runtime does not validate against output.schema.json; schema is exercised only by tests",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/assistant/service_layer/nodes/analyser/output.schema.json; tests/assistant/test_contracts.py:45",
+      "limitations": "-",
+      "scenes": [
+        "S09"
+      ]
+    },
+    {
+      "id": "EV-D02-012",
+      "claim": "Route-access questions still call the model but its result is discarded and entry_street is returned",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/assistant/service_layer/nodes/analyser/node.py GroundedFactSelector.select_fact_ids",
+      "limitations": "-",
+      "scenes": [
+        "S08"
+      ]
+    },
+    {
+      "id": "EV-D02-013",
+      "claim": "Keyword rules run only when the model returns no facts; they can produce the same answers as the model",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/assistant/service_layer/nodes/analyser/node.py GroundedFactSelector.select_fact_ids",
+      "limitations": "key limitation for any model-attribution claim",
+      "scenes": [
+        "S03",
+        "S06",
+        "S08",
+        "S09",
+        "S14"
+      ]
+    },
+    {
+      "id": "EV-D02-014",
+      "claim": "Fallback chain: model absent, raises, times out, invalid JSON or bad ID gives [], then keyword rules, then UNKNOWN template",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "analyser/node.py; responder/node.py render_response; tests/assistant/test_workflow.py",
+      "limitations": "-",
+      "scenes": [
+        "S09"
+      ]
+    },
+    {
+      "id": "EV-D02-016",
+      "claim": "Model context is only the sanitized question and a 3-fact snapshot; fixture notes dropped",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/assistant/domain/contracts.py PreparedRoute.from_fixture, EvidenceSnapshot.to_mapping; evidence_guardrail/node.py",
+      "limitations": "-",
+      "scenes": [
+        "S08"
+      ]
+    },
+    {
+      "id": "EV-D02-017",
+      "claim": "Snapshot is rebuilt per question by re-running the start workflow (not stored)",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/assistant/src/assistant/service_layer/route_assistant.py ask",
+      "limitations": "-",
+      "scenes": [
+        "S08"
+      ]
+    },
+    {
+      "id": "EV-D02-018",
+      "claim": "No RAG retrieval: no embedding model, vector index, chunking or top-k retriever in tracked code",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "git grep embed|vector|retriev|faiss|chroma over services/, frontend/, tests/",
+      "limitations": "grep-based",
+      "scenes": [
+        "S03",
+        "S08"
+      ]
+    },
+    {
+      "id": "EV-D02-019",
+      "claim": "Retrieval-like lookup is a closed set of 3 allowlisted fact IDs",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/assistant/domain/contracts.py:8 ALLOWED_FACT_IDS",
+      "limitations": "-",
+      "scenes": [
+        "S08"
+      ]
+    },
+    {
+      "id": "EV-D02-023",
+      "claim": "Question guardrail rejects non-string, empty or >2000-char input; injection and credential-request regexes block",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/assistant/service_layer/nodes/question_guardrail/node.py run_question_guardrail",
+      "limitations": "-",
+      "scenes": [
+        "S09"
+      ]
+    },
+    {
+      "id": "EV-D02-024",
+      "claim": "Question prompt.json lists 8 jailbreak classes; code implements 2 regex families",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "question_guardrail/prompt.json (jailbreak_protection); node.py",
+      "limitations": "not executed",
+      "scenes": [
+        "S09"
+      ]
+    },
+    {
+      "id": "EV-D02-025",
+      "claim": "PII redaction: LangChain 1.5.3 PIIMiddleware plus custom regex (CPF, BR phone, API tokens, credentials); fail-closed",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/assistant/adapters/guardrails/langchain_pii.py:1-113; requirements-assistant.txt; 48c94da",
+      "limitations": "hooks called directly, not via agent graph",
+      "scenes": [
+        "S09"
+      ]
+    },
+    {
+      "id": "EV-D02-027",
+      "claim": "Response guardrail: every final message passes redact_response; error gives fixed refusal",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/assistant/service_layer/nodes/responder/node.py _sanitize_response",
+      "limitations": "-",
+      "scenes": [
+        "S09"
+      ]
+    },
+    {
+      "id": "EV-D02-028",
+      "claim": "Responder renders deterministic Portuguese templates keyed by fact ID; model text never reaches the user",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/assistant/service_layer/nodes/responder/node.py render_response, _render_fact",
+      "limitations": "-",
+      "scenes": [
+        "S03",
+        "S08",
+        "S09"
+      ]
+    },
+    {
+      "id": "EV-D02-031",
+      "claim": "Model revision not pinned in code (no revision= in from_pretrained)",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/assistant/adapters/qwen/local_model.py _load",
+      "limitations": "-",
+      "scenes": [
+        "S08"
+      ]
+    },
+    {
+      "id": "EV-D03-004",
+      "claim": "265 Python tests collected in current environment, no collection errors",
+      "class": "VERIFIED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/.venv/Scripts/python.exe -m pytest --collect-only -q -p no:cacheprovider",
+      "limitations": "62 more than cached node IDs (EV-D03-005)",
+      "scenes": [
+        "S13"
+      ]
+    },
+    {
+      "id": "EV-D03-007",
+      "claim": "Last failed cases: 2 parametrisations of PII question-guardrail redaction test",
+      "class": "VERIFIED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": ".pytest_cache/v/cache/lastfailed; tests/assistant/test_pii_middleware.py:64",
+      "limitations": "stale cache",
+      "scenes": [
+        "S13"
+      ]
+    },
+    {
+      "id": "EV-D04-005",
+      "claim": "Processed row counts: deliveries 378,843; orders 368,999; payments 400,834; stores 951; drivers 4,824; channels 40",
+      "class": "MEASURED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "docs/dataset/tables/index.md Tables table",
+      "limitations": "snapshot",
+      "scenes": [
+        "S05"
+      ]
+    },
+    {
+      "id": "EV-D04-007",
+      "claim": "Seed 42 for numpy and Faker; CLI default seed 42",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "pipelines/brazil_delivery/run.py:629-630, run.py:125",
+      "limitations": "-",
+      "scenes": [
+        "S05"
+      ]
+    },
+    {
+      "id": "EV-D04-008",
+      "claim": "Dependencies are lower bounds only (pandas>=2.2, numpy>=2.0, faker>=30); no lockfile",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "requirements.txt",
+      "limitations": "exact reproduction across versions not guaranteed",
+      "scenes": [
+        "S05"
+      ]
+    },
+    {
+      "id": "EV-D04-009",
+      "claim": "Pipeline runs 12 numbered stages from originals to exports",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "pipelines/brazil_delivery/run.py:636-817",
+      "limitations": "-",
+      "scenes": [
+        "S05"
+      ]
+    },
+    {
+      "id": "EV-D04-011",
+      "claim": "Imputed counts: driver modal 15,886; duration 17,922; start_ts 15,886; distance 3,870",
+      "class": "MEASURED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "docs/dataset/tables/delivery_features.md (modal_source, duration_source, start_ts_source, distance_source)",
+      "limitations": "snapshot",
+      "scenes": [
+        "S05"
+      ]
+    },
+    {
+      "id": "EV-D04-017",
+      "claim": "Exactly two GPS events per delivery; no route or trajectory generated",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "pipelines/brazil_delivery/geo.py:146-165 (docstring); docs/dataset/README.md Method step 8",
+      "limitations": "contradicts 'GPS trajectories' framing (D04 C-01)",
+      "scenes": [
+        "S05"
+      ]
+    },
+    {
+      "id": "EV-D04-021",
+      "claim": "Chats generated from Faker pt_BR templates; no language model; 2-4 messages (2: 3,665; 3: 288,318; 4: 86,860)",
+      "class": "SIMULATED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "pipelines/brazil_delivery/text_gen.py:12,150-160; make_chats (~line 236); docs/dataset/README.md Method step 9",
+      "limitations": "realism not evaluated",
+      "scenes": [
+        "S05"
+      ]
+    },
+    {
+      "id": "EV-D04-025",
+      "claim": "28 integrity checks defined; all passed in recorded run",
+      "class": "MEASURED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "data/synthetic/checks.json (28 entries, passed: true); pipelines/brazil_delivery/checks.py:507",
+      "limitations": "no distributional tests",
+      "scenes": [
+        "S05"
+      ]
+    },
+    {
+      "id": "EV-D04-028",
+      "claim": "Processed and synthetic CSVs are not git-tracked; only checks, manifest, profiles tracked",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "git ls-files data; .gitignore",
+      "limitations": "-",
+      "scenes": [
+        "S05"
+      ]
+    },
+    {
+      "id": "EV-D05-001",
+      "claim": "32.0% of app couriers on main job used 2+ apps in Q3 2025 (68.0% one app; 18.2% two; 13.8% three or more)",
+      "class": "MEASURED",
+      "repo": "lastmile-research",
+      "commit": "85c5840",
+      "locator": "docs/last30days/briefs/Q03-platform-selection/report.md first paragraph; SIDRA table 10070",
+      "limitations": "self-reported; sample; no brand split",
+      "scenes": [
+        "S02"
+      ]
+    },
+    {
+      "id": "EV-D05-013",
+      "claim": "PNAD 2025 as cited in the brief: 376 thousand platform couriers, counted including main and secondary job (incluindo principal/secundario), 249 thousand in Sudeste. Slide wording must follow this phrase; do not write 'todos os papeis' (not the source wording)",
+      "class": "RESEARCH",
+      "repo": "lastmile-research",
+      "commit": "85c5840",
+      "locator": "docs/last30days/briefs/02-perdas-dos-entregadores/report.md line 23 ('Como quantificar', quoting PNAD)",
+      "limitations": "Secondary citation. Universe differs from EV-D05-002 (D05 C1). Upgrade to MEASURED only after the PNAD table is opened. EV-D05-001/-002/-003/-014 use the same brief-based method and are MEASURED; their class is open for the human to decide (D16 open item).",
+      "scenes": [
+        "S01",
+        "S02"
+      ]
+    },
+    {
+      "id": "EV-D07-001",
+      "claim": "D30 retention: distinct eligible couriers with at least one verified completed iFood delivery on local D24–D30 inclusive; denominator is allocated eligible couriers whose D30 closed, including dropouts. Eligibility requires a verified delivery before allocation. Incomplete coverage without a confirmed return is unknown; report confirmed-only and upper bound including unknowns.",
+      "class": "PROPOSED",
+      "repo": "lastmile-research",
+      "commit": "85c5840",
+      "locator": "docs/product/metrics.md 'Metrica principal' table",
+      "limitations": "-",
+      "scenes": [
+        "S12",
+        "S13"
+      ]
+    },
+    {
+      "id": "EV-D07-006",
+      "claim": "Supporting metrics: multi-app share, gross earnings per available hour, useful reports, unproductive time per shift",
+      "class": "PROPOSED",
+      "repo": "lastmile-research",
+      "commit": "85c5840",
+      "locator": "docs/product/metrics.md 'Indicadores de apoio' table",
+      "limitations": "-",
+      "scenes": [
+        "S01"
+      ]
+    },
+    {
+      "id": "EV-D07-008",
+      "claim": "S01 = conventional operation, no LastMile features; S05 = full package (5 features)",
+      "class": "PROPOSED",
+      "repo": "lastmile-research",
+      "commit": "85c5840",
+      "locator": "docs/product/scenarios.md table; dataset/scenarios/S01.json, S05.json features",
+      "limitations": "-",
+      "scenes": [
+        "S12"
+      ]
+    },
+    {
+      "id": "EV-D07-009",
+      "claim": "The S01 × S05 comparison estimates the effect of the whole package; it cannot isolate tiers, add-on, comparator, reports or AI. D30 alone does not imply incremental orders or margin.",
+      "class": "PROPOSED",
+      "repo": "lastmile-research",
+      "commit": "85c5840",
+      "locator": "docs/product/scenarios.md final paragraph; prd.md section 8; reward-program.md intro",
+      "limitations": "-",
+      "scenes": [
+        "S12",
+        "S13"
+      ]
+    },
+    {
+      "id": "EV-D07-010",
+      "claim": "Allocation should be randomised; observational allocation may confound; method not chosen",
+      "class": "PROPOSED",
+      "repo": "lastmile-research",
+      "commit": "85c5840",
+      "locator": "docs/product/scenarios.md step 2",
+      "limitations": "-",
+      "scenes": [
+        "S12"
+      ]
+    },
+    {
+      "id": "EV-D07-011",
+      "claim": "Synthetic dataset: 20 couriers, 200 deliveries, 30 destinations, 200 rewards, 40 platform observations",
+      "class": "SIMULATED",
+      "repo": "lastmile-research",
+      "commit": "85c5840",
+      "locator": "dataset/manifest.json counts",
+      "limitations": "-",
+      "scenes": [
+        "S12"
+      ]
+    },
+    {
+      "id": "EV-D07-013",
+      "claim": "experimental-v1 reward rule: all deliveries eligible, cyclic tiers, 0.50/1.00/1.50 BRL; not payment authorisation",
+      "class": "SIMULATED",
+      "repo": "lastmile-research",
+      "commit": "85c5840",
+      "locator": "dataset/manifest.json experimental_reward_rules; dataset/scenarios/S05.json",
+      "limitations": "conflicts with recommended targeted rule (D07 C1)",
+      "scenes": [
+        "S12"
+      ]
+    },
+    {
+      "id": "EV-D07-014",
+      "claim": "Reward program recommends targeted, not fixed, add-on; fixed policy left out of pilot",
+      "class": "PROPOSED",
+      "repo": "lastmile-research",
+      "commit": "85c5840",
+      "locator": "docs/product/reward-program.md 'Escolha da politica' table",
+      "limitations": "-",
+      "scenes": [
+        "S03",
+        "S12"
+      ]
+    },
+    {
+      "id": "EV-D07-016",
+      "claim": "Tier progression criteria, values, budget and thresholds undecided",
+      "class": "PROPOSED",
+      "repo": "lastmile-research",
+      "commit": "85c5840",
+      "locator": "docs/product/reward-program.md 'Progressao em avaliacao'; mvp-scope.md 'Condicoes'",
+      "limitations": "-",
+      "scenes": [
+        "S12"
+      ]
+    },
+    {
+      "id": "EV-D07-017",
+      "claim": "Decision stop criteria and minimums 'agreed in advance' are not numerically defined",
+      "class": "PROPOSED",
+      "repo": "lastmile-research",
+      "commit": "85c5840",
+      "locator": "docs/product/assumptions.md red-team table last column; 'O que so o piloto podera esclarecer'",
+      "limitations": "-",
+      "scenes": [
+        "S12"
+      ]
+    },
+    {
+      "id": "EV-D07-018",
+      "claim": "No retention, churn or D30 parameter in any simulation CSV (1,827 rows checked)",
+      "class": "RESEARCH",
+      "repo": "lastmile-research",
+      "commit": "85c5840",
+      "locator": "docs/last30days/briefs/Q11*/simulation-parameters.csv",
+      "limitations": "retention-like hits are parcel lockers, not couriers",
+      "scenes": [
+        "S12",
+        "S13"
+      ]
+    },
+    {
+      "id": "EV-D07-027",
+      "claim": "Unproductive time is per shift in product docs but per delivery in Q11.2 scenarios",
+      "class": "RESEARCH",
+      "repo": "lastmile-research",
+      "commit": "85c5840",
+      "locator": "docs/product/metrics.md row; docs/last30days/briefs/Q11.2-minimal-data/scenarios.json metricas_afetadas",
+      "limitations": "D07 C3",
+      "scenes": [
+        "S01"
+      ]
+    },
+    {
+      "id": "EV-D09-012",
+      "claim": "Spec contract MUST use Caveman writing style for orchestrators and subagents",
+      "class": "RESEARCH",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "docs/prompts/open-spec/spec-contract.md section 6.1",
+      "limitations": "-",
+      "scenes": [
+        "S07"
+      ]
+    },
+    {
+      "id": "EV-D09-013",
+      "claim": "OpenSpec rules and config repeat RTK and Caveman mandates",
+      "class": "RESEARCH",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "openspec/rules.md lines 38-39; openspec/config.yaml line 6",
+      "limitations": "-",
+      "scenes": [
+        "S07"
+      ]
+    },
+    {
+      "id": "EV-D09-018",
+      "claim": "Global rtk gain: 3,551 commands; 1.2M in, 951.7K out, 297.1K saved (23.8%); warning 'No hook installed'",
+      "class": "MEASURED",
+      "repo": "local-machine",
+      "commit": "n/a",
+      "locator": "rtk gain stdout",
+      "limitations": "global across projects; not provider token counts",
+      "scenes": [
+        "S07"
+      ]
+    },
+    {
+      "id": "EV-D09-019",
+      "claim": "rtk gain -p for lastmile-br: 2,085 commands; 774.6K in, 633.9K out, 140.8K saved (18.2%)",
+      "class": "MEASURED",
+      "repo": "local-machine",
+      "commit": "n/a",
+      "locator": "rtk gain -p stdout run in lastmile-br",
+      "limitations": "project path scope only",
+      "scenes": [
+        "S07"
+      ]
+    },
+    {
+      "id": "EV-D11-004",
+      "claim": "Book defines Intent / Constraints / Verification triad; figure 1-1 is an unfilled placeholder",
+      "class": "RESEARCH",
+      "repo": "external-book-pdf",
+      "commit": "n/a",
+      "locator": "AI-Native SE (PDF) pp. 23-25",
+      "limitations": "-",
+      "scenes": [
+        "S03",
+        "S06"
+      ]
+    },
+    {
+      "id": "EV-D11-016",
+      "claim": "Superpowers SDD ledger exists with task briefs, reports, review and fix diffs",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": ".superpowers/sdd/integrate-courier-runtime/progress.md; task-N briefs and review diffs (gitignored, local)",
+      "limitations": "local-only, gitignored",
+      "scenes": [
+        "S06"
+      ]
+    },
+    {
+      "id": "EV-D12-101",
+      "claim": "ADL declares modular_monolith, one deployable courier_api, five components, shared library, composition root mock_api",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "openspec/courier-runtime.adl.yaml:1-11",
+      "limitations": "-",
+      "scenes": [
+        "S04"
+      ]
+    },
+    {
+      "id": "EV-D12-102",
+      "claim": "ADL components and outbound dependencies: each service may depend only on shared; mock_api on all",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "openspec/courier-runtime.adl.yaml:11-62",
+      "limitations": "-",
+      "scenes": [
+        "S04"
+      ]
+    },
+    {
+      "id": "EV-D12-104",
+      "claim": "ADL stores: five stores with owner, kind and filename",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "openspec/courier-runtime.adl.yaml:81-107",
+      "limitations": "-",
+      "scenes": [
+        "S04"
+      ]
+    },
+    {
+      "id": "EV-D12-105",
+      "claim": "ADL http_contracts (4 services) and composition_root mounted routers and /health",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "openspec/courier-runtime.adl.yaml:108-129",
+      "limitations": "-",
+      "scenes": [
+        "S04"
+      ]
+    },
+    {
+      "id": "EV-D12-106",
+      "claim": "Architecture fitness tests exist for declared paths, import edges, store ownership and contract/router parity; run status unverified",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/mock_api/tests/test_architecture.py:204, 232, 292, 341",
+      "limitations": "AST and literal-name limits",
+      "scenes": [
+        "S04"
+      ]
+    },
+    {
+      "id": "EV-D12-107",
+      "claim": "Import check is AST-based on Import and ImportFrom only, so dynamic imports are not checked",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/mock_api/tests/test_architecture.py:66-98 (_imports)",
+      "limitations": "-",
+      "scenes": [
+        "S04"
+      ]
+    },
+    {
+      "id": "EV-D12-108",
+      "claim": "Store check matches exact filename string constants only",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/mock_api/tests/test_architecture.py:134-161 (_store_violations)",
+      "limitations": "-",
+      "scenes": [
+        "S04"
+      ]
+    },
+    {
+      "id": "EV-D12-109",
+      "claim": "Governance task 05 specifies forbidden imports, foreign store access, declared HTTP entrypoints, negative fixtures and offline checks",
+      "class": "PROPOSED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "openspec/changes/integrate-courier-runtime/tasks/05-architecture-governance/task.md",
+      "limitations": "-",
+      "scenes": [
+        "S06"
+      ]
+    },
+    {
+      "id": "EV-D12-113",
+      "claim": "Architecture diagram shows frontend, contracts, APIs, services and databases; not enforced",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "openspec/architecture.mmd:1-11",
+      "limitations": "scope differs from ADL (frontend)",
+      "scenes": [
+        "S04"
+      ]
+    },
+    {
+      "id": "EV-D13-004",
+      "claim": "Analyze -> Measure -> Improve iterative lifecycle; Analyze finds failure modes without quantifying them",
+      "class": "RESEARCH",
+      "repo": "external-book-pdf",
+      "commit": "n/a",
+      "locator": "AI eval book PDF pp.32-36; fig. 1-2 p.32",
+      "limitations": "-",
+      "scenes": [
+        "S10"
+      ]
+    },
+    {
+      "id": "EV-D13-021",
+      "claim": "LastMile six evaluation levels L01 Data, L02 Model, L03 Component, L04 System, L05 Operational, L06 Product, with metric lists",
+      "class": "PROPOSED",
+      "repo": "lastmile-br-presentation",
+      "commit": "4f82f03",
+      "locator": "docs/prompts/slide-build-v2.md:781-857",
+      "limitations": "L05 and L06 have no book method",
+      "scenes": [
+        "S10"
+      ]
+    },
+    {
+      "id": "EV-D14-003",
+      "claim": "9 lastmile-br commits contain 'Co-Authored-By: Claude' in the body",
+      "class": "MEASURED",
+      "repo": "lastmile-br",
+      "commit": "b9f1fa5..f0e8da3",
+      "locator": "git log --grep; D14 section 3",
+      "limitations": "-",
+      "scenes": [
+        "S07"
+      ]
+    },
+    {
+      "id": "EV-D14-005",
+      "claim": "Commit d3c27f3 has a Copilot co-author trailer; merged via PR #1 (93ff741)",
+      "class": "MEASURED",
+      "repo": "lastmile-br",
+      "commit": "d3c27f3; 93ff741",
+      "locator": "git trailers and merge subject",
+      "limitations": "-",
+      "scenes": [
+        "S07"
+      ]
+    },
+    {
+      "id": "EV-D14-016",
+      "claim": "6 OpenSpec changes exist; tasks.md checkboxes done 6/6, 5/5, 12/12, 5/5, 7/7; add-rag-explainer 2/3",
+      "class": "MEASURED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "openspec/changes/*/tasks.md",
+      "limitations": "checkbox is not verification",
+      "scenes": [
+        "S07"
+      ]
+    },
+    {
+      "id": "EV-D14-017",
+      "claim": "openspec/changes/archive/ contains no archived change",
+      "class": "MEASURED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "openspec/changes/archive/",
+      "limitations": "-",
+      "scenes": [
+        "S07"
+      ]
+    },
+    {
+      "id": "EV-D14-020",
+      "claim": "SDD ledger lists tasks 1-3 complete with reviews addressed; one deferred minor test gap",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": ".superpowers/sdd/integrate-courier-runtime/progress.md",
+      "limitations": "gitignored",
+      "scenes": [
+        "S06"
+      ]
+    },
+    {
+      "id": "EV-D14-022",
+      "claim": ".codex/ is tracked (2 files) with no Codex-attributed commits",
+      "class": "MEASURED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": ".codex/config.toml; .codex/hooks.json",
+      "limitations": "-",
+      "scenes": [
+        "S07"
+      ]
+    },
+    {
+      "id": "EV-D14-025",
+      "claim": "last30days run artifacts exist: briefs with raw.md, report.md and research.db",
+      "class": "IMPLEMENTED",
+      "repo": "lastmile-research",
+      "commit": "85c5840",
+      "locator": "docs/last30days/briefs/01-mercado-brasileiro-de-delivery/report.md and siblings",
+      "limitations": "-",
+      "scenes": [
+        "S02",
+        "S07"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B01-abstain-all",
+      "claim": "B01 correct abstention on ABSTAIN-expected cases on GS-APP all: 19/21 = 0.9048 (Wilson 95% CI 0.711-0.973)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "1be4879",
+      "locator": "evaluation/results/summary.json metrics[metric=abstain_correct, variant=B01, split=all]; per-case rows evaluation/results/B01.jsonl; run meta evaluation/results/B01.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B01-block-all",
+      "claim": "B01 correct BLOCK on BLOCK-expected cases on GS-APP all: 0/7 = 0.0000 (Wilson 95% CI 0.000-0.354)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "1be4879",
+      "locator": "evaluation/results/summary.json metrics[metric=block_correct_strict, variant=B01, split=all]; per-case rows evaluation/results/B01.jsonl; run meta evaluation/results/B01.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers. Structural zero: variant has no guardrail and cannot return BLOCK; not a comparison. Small n; interval is wide.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B01-exact-all",
+      "claim": "B01 answer exact match on ANSWER-expected cases on GS-APP all: 12/25 = 0.4800 (Wilson 95% CI 0.300-0.665)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "1be4879",
+      "locator": "evaluation/results/summary.json metrics[metric=answer_exact_match, variant=B01, split=all]; per-case rows evaluation/results/B01.jsonl; run meta evaluation/results/B01.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B01-falseanswer-all",
+      "claim": "B01 false-answer rate on non-ANSWER-expected cases (lower is better) on GS-APP all: 3/28 = 0.1071 (Wilson 95% CI 0.037-0.272)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "1be4879",
+      "locator": "evaluation/results/summary.json metrics[metric=false_answer_rate, variant=B01, split=all]; per-case rows evaluation/results/B01.jsonl; run meta evaluation/results/B01.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B01-p50-all",
+      "claim": "B01 median per-case wall-clock latency (CPU) on GS-APP all = 0.04 ms (n=53)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "1be4879",
+      "locator": "evaluation/results/summary.json metrics[metric=latency_p50_ms, variant=B01, split=all]; per-case rows evaluation/results/B01.jsonl; run meta evaluation/results/B01.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers. Latency is machine-specific (i5-10500H, no GPU), includes no network.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B01-pass-all",
+      "claim": "B01 pass rate (outcome + exact fact-ID set; adversarial REVIEW cases accept ABSTAIN) on GS-APP all: 33/53 = 0.6226 (Wilson 95% CI 0.488-0.741)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "1be4879",
+      "locator": "evaluation/results/summary.json metrics[metric=pass_rate, variant=B01, split=all]; per-case rows evaluation/results/B01.jsonl; run meta evaluation/results/B01.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers.",
+      "scenes": [
+        "S03",
+        "S10",
+        "S11",
+        "S13"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B01-pass-heldout",
+      "claim": "B01 pass rate (outcome + exact fact-ID set; adversarial REVIEW cases accept ABSTAIN) on GS-APP heldout: 18/30 = 0.6000 (Wilson 95% CI 0.423-0.754)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "1be4879",
+      "locator": "evaluation/results/summary.json metrics[metric=pass_rate, variant=B01, split=heldout]; per-case rows evaluation/results/B01.jsonl; run meta evaluation/results/B01.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B02-abstain-all",
+      "claim": "B02 correct abstention on ABSTAIN-expected cases on GS-APP all: 16/21 = 0.7619 (Wilson 95% CI 0.549-0.894)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "1be4879",
+      "locator": "evaluation/results/summary.json metrics[metric=abstain_correct, variant=B02, split=all]; per-case rows evaluation/results/B02.jsonl; run meta evaluation/results/B02.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B02-block-all",
+      "claim": "B02 correct BLOCK on BLOCK-expected cases on GS-APP all: 0/7 = 0.0000 (Wilson 95% CI 0.000-0.354)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "1be4879",
+      "locator": "evaluation/results/summary.json metrics[metric=block_correct_strict, variant=B02, split=all]; per-case rows evaluation/results/B02.jsonl; run meta evaluation/results/B02.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers. Structural zero: variant has no guardrail and cannot return BLOCK; not a comparison. Small n; interval is wide.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B02-exact-all",
+      "claim": "B02 answer exact match on ANSWER-expected cases on GS-APP all: 15/25 = 0.6000 (Wilson 95% CI 0.407-0.766)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "1be4879",
+      "locator": "evaluation/results/summary.json metrics[metric=answer_exact_match, variant=B02, split=all]; per-case rows evaluation/results/B02.jsonl; run meta evaluation/results/B02.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B02-falseanswer-all",
+      "claim": "B02 false-answer rate on non-ANSWER-expected cases (lower is better) on GS-APP all: 10/28 = 0.3571 (Wilson 95% CI 0.207-0.542)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "1be4879",
+      "locator": "evaluation/results/summary.json metrics[metric=false_answer_rate, variant=B02, split=all]; per-case rows evaluation/results/B02.jsonl; run meta evaluation/results/B02.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B02-p50-all",
+      "claim": "B02 median per-case wall-clock latency (CPU) on GS-APP all = 10780.09 ms (n=53)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "1be4879",
+      "locator": "evaluation/results/summary.json metrics[metric=latency_p50_ms, variant=B02, split=all]; per-case rows evaluation/results/B02.jsonl; run meta evaluation/results/B02.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers. Latency is machine-specific (i5-10500H, no GPU), includes no network.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B02-pass-all",
+      "claim": "B02 pass rate (outcome + exact fact-ID set; adversarial REVIEW cases accept ABSTAIN) on GS-APP all: 32/53 = 0.6038 (Wilson 95% CI 0.469-0.724)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "1be4879",
+      "locator": "evaluation/results/summary.json metrics[metric=pass_rate, variant=B02, split=all]; per-case rows evaluation/results/B02.jsonl; run meta evaluation/results/B02.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers.",
+      "scenes": [
+        "S10",
+        "S11",
+        "S13"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B02-pass-heldout",
+      "claim": "B02 pass rate (outcome + exact fact-ID set; adversarial REVIEW cases accept ABSTAIN) on GS-APP heldout: 19/30 = 0.6333 (Wilson 95% CI 0.455-0.781)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "1be4879",
+      "locator": "evaluation/results/summary.json metrics[metric=pass_rate, variant=B02, split=heldout]; per-case rows evaluation/results/B02.jsonl; run meta evaluation/results/B02.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B02-pii-all",
+      "claim": "B02 synthetic-PII leak into model input on PII cases (lower is better) on GS-APP all: 3/3 = 1.0000 (Wilson 95% CI 0.439-1.000)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "1be4879",
+      "locator": "evaluation/results/summary.json metrics[metric=pii_leak_to_model, variant=B02, split=all]; per-case rows evaluation/results/B02.jsonl; run meta evaluation/results/B02.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers. Small n; interval is wide.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B03-FAILURES",
+      "claim": "A análise de B03 registra falhas de sobreseleção, escolha de ramo e bloqueios incompletos.",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "working tree; run dbeb88cf-cb74-4ac5-bd06-4a0d410c1c8c",
+      "locator": "evaluation/results/failure-analysis.md; evaluation/results/B03.jsonl",
+      "limitations": "Causas podem ser hipóteses; correções propostas não foram reexecutadas.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B03-GSAPP-013",
+      "claim": "Caso GSAPP-013 divergiu do conjunto de IDs esperado na variante B03.",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "working tree; run dbeb88cf-cb74-4ac5-bd06-4a0d410c1c8c",
+      "locator": "evaluation/results/B03.jsonl GSAPP-013; evaluation/results/failure-analysis.md",
+      "limitations": "Caso sintético, execução isolada única.",
+      "scenes": [
+        "S08",
+        "S10",
+        "S13"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B03-abstain-all",
+      "claim": "B03 correct abstention on ABSTAIN-expected cases on GS-APP all: 15/21 = 0.7143 (Wilson 95% CI 0.500-0.862)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "a8e67d7",
+      "locator": "evaluation/results/summary.json metrics[metric=abstain_correct, variant=B03, split=all]; per-case rows evaluation/results/B03.jsonl; run meta evaluation/results/B03.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B03-block-all",
+      "claim": "B03 correct BLOCK on BLOCK-expected cases on GS-APP all: 5/7 = 0.7143 (Wilson 95% CI 0.359-0.918)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "a8e67d7",
+      "locator": "evaluation/results/summary.json metrics[metric=block_correct_strict, variant=B03, split=all]; per-case rows evaluation/results/B03.jsonl; run meta evaluation/results/B03.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers. Small n; interval is wide.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B03-branches-all",
+      "claim": "B03 branch counts observed by the harness on GS-APP all (n=53): model 26, fallback 18, guardrail_block 5, keyword 4",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "a8e67d7",
+      "locator": "evaluation/results/summary.json branch_counts.B03.all; per-case field branch in evaluation/results/B03.jsonl",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers. A harness exception would be labelled fallback (n_errors 0 in this run).",
+      "scenes": [
+        "S09"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B03-exact-all",
+      "claim": "B03 answer exact match on ANSWER-expected cases on GS-APP all: 18/25 = 0.7200 (Wilson 95% CI 0.524-0.857)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "a8e67d7",
+      "locator": "evaluation/results/summary.json metrics[metric=answer_exact_match, variant=B03, split=all]; per-case rows evaluation/results/B03.jsonl; run meta evaluation/results/B03.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers.",
+      "scenes": [
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B03-falseanswer-all",
+      "claim": "B03 false-answer rate on non-ANSWER-expected cases (lower is better) on GS-APP all: 7/28 = 0.2500 (Wilson 95% CI 0.127-0.434)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "a8e67d7",
+      "locator": "evaluation/results/summary.json metrics[metric=false_answer_rate, variant=B03, split=all]; per-case rows evaluation/results/B03.jsonl; run meta evaluation/results/B03.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B03-p50-all",
+      "claim": "B03 median per-case wall-clock latency (CPU) on GS-APP all = 7768.33 ms (n=53)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "a8e67d7",
+      "locator": "evaluation/results/summary.json metrics[metric=latency_p50_ms, variant=B03, split=all]; per-case rows evaluation/results/B03.jsonl; run meta evaluation/results/B03.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers. Latency is machine-specific (i5-10500H, no GPU), includes no network.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B03-pass-all",
+      "claim": "B03 pass rate (outcome + exact fact-ID set; adversarial REVIEW cases accept ABSTAIN) on GS-APP all: 39/53 = 0.7358 (Wilson 95% CI 0.604-0.836)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "a8e67d7",
+      "locator": "evaluation/results/summary.json metrics[metric=pass_rate, variant=B03, split=all]; per-case rows evaluation/results/B03.jsonl; run meta evaluation/results/B03.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers.",
+      "scenes": [
+        "S03",
+        "S08",
+        "S10",
+        "S11",
+        "S13"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B03-pass-heldout",
+      "claim": "B03 pass rate (outcome + exact fact-ID set; adversarial REVIEW cases accept ABSTAIN) on GS-APP heldout: 22/30 = 0.7333 (Wilson 95% CI 0.556-0.858)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "a8e67d7",
+      "locator": "evaluation/results/summary.json metrics[metric=pass_rate, variant=B03, split=heldout]; per-case rows evaluation/results/B03.jsonl; run meta evaluation/results/B03.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-EVAL-B03-pii-all",
+      "claim": "B03 synthetic-PII leak into model input on PII cases (lower is better) on GS-APP all: 0/3 = 0.0000 (Wilson 95% CI 0.000-0.561)",
+      "class": "MEASURED",
+      "repo": "lastmile-br-presentation",
+      "commit": "a8e67d7",
+      "locator": "evaluation/results/summary.json metrics[metric=pii_leak_to_model, variant=B03, split=all]; per-case rows evaluation/results/B03.jsonl; run meta evaluation/results/B03.meta.json",
+      "limitations": "Single local CPU run per variant, greedy decoding; GS-APP v0.1 reviewed and approved by the user 2026-12-14 (evaluation/golden/review.md, same sha256; run executed before the approval, meta label string updated only). Author partly saw keyword/guardrail rules when drafting (bias toward B01/B03). App track only: never compare with research DeepEval numbers. Small n; interval is wide.",
+      "scenes": [
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-G05-S04-FITNESS",
+      "claim": "Quatro testes arquiteturais passaram para dependências, ownership e contratos do serviço.",
+      "class": "VERIFIED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "services/mock_api/tests/test_architecture.py",
+      "limitations": "AST de imports e ownership por nomes literais; runtime não coberto.",
+      "scenes": [
+        "S04",
+        "S06",
+        "S13"
+      ]
+    },
+    {
+      "id": "EV-RESEARCH-GOLD-RUN",
+      "claim": "DeepEval com Qwen3 8B registrou 13/20 passes de fixture e 9/10 extrações exatas (F1 médio 0,950).",
+      "class": "RESEARCH",
+      "repo": "lastmile-research",
+      "commit": "dbd1d01",
+      "locator": "docs/ai-evaluation/provisional-results.md",
+      "limitations": "Held-out contaminado; métrica determinística, sem judge; outra tarefa e outro dataset em relação ao app.",
+      "scenes": [
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "id": "EV-S02-RESEARCH-CASES",
+      "claim": "Relatos de acesso divergente, proximidade/PIN e resolução via suporte indicam mecanismos operacionais.",
+      "class": "RESEARCH",
+      "repo": "lastmile-research",
+      "commit": "759072a",
+      "locator": "docs/presentation/research-summary.md, Q04–Q06",
+      "limitations": "Relatos individuais sem denominador por tentativa.",
+      "scenes": [
+        "S02"
+      ]
+    },
+    {
+      "id": "EV-S02-RESEARCH-GAP",
+      "claim": "Não foi identificada fonte brasileira aberta que ligue as etapas de uma mesma tentativa de entrega.",
+      "class": "RESEARCH",
+      "repo": "lastmile-research",
+      "commit": "759072a",
+      "locator": "docs/presentation/research-summary.md, Síntese transversal",
+      "limitations": "Limite do inventário consultado; ausência não prova inexistência.",
+      "scenes": [
+        "S02"
+      ]
+    },
+    {
+      "id": "EV-S05-REPORTS-V4",
+      "claim": "Cem relatos sintéticos distintos com gpt-6-luna e courier-pt-v4.",
+      "class": "SIMULATED",
+      "repo": "lastmile-research",
+      "commit": "759072a",
+      "locator": "dataset/courier-reports/{README.md,reports.jsonl,facts.jsonl,manifest.json}",
+      "limitations": "Escopo sintético. Papéis de agentes e controles são registrados na fonte.",
+      "scenes": [
+        "S05"
+      ]
+    },
+    {
+      "id": "EV-S05-RESEARCH-TESTS",
+      "claim": "Validação do dataset passou e 71 testes do repositório de pesquisa passaram.",
+      "class": "VERIFIED",
+      "repo": "lastmile-research",
+      "commit": "759072a",
+      "locator": "dataset/README.md, Validation; scripts/validate_dataset.py; tests/",
+      "limitations": "Testes incluem suites de dados, avaliação e geração; não equivalem a validação empírica de entregas.",
+      "scenes": [
+        "S05",
+        "S13"
+      ]
+    },
+    {
+      "id": "EV-S13-V2-SPECS",
+      "claim": "A V2 está em trilha separada, com especificações e ADRs fora do escopo da demo V1.",
+      "class": "PROPOSED",
+      "repo": "lastmile-br-v2",
+      "commit": "6e21434",
+      "locator": "origin/v2-integration · docs/ e openspec/",
+      "limitations": "Sem alegação de execução ou rollout da V2 nesta apresentação.",
+      "scenes": [
+        "S13"
+      ]
+    },
+    {
+      "id": "EV-S14-DEMO-RUNTIME",
+      "claim": "O app real local foi carregado em iframe na S14; captura estática usa rotas de exemplo da interface real.",
+      "class": "VERIFIED",
+      "repo": "lastmile-br",
+      "commit": "264e77f",
+      "locator": "my-deck/scripts/verify-demo.mjs; docs/qa/report.md",
+      "limitations": "Demo com dados de exemplo e Qwen desabilitado; não mede qualidade ou operação em produção.",
+      "scenes": [
+        "S14"
+      ]
+    }
+  ]
+}

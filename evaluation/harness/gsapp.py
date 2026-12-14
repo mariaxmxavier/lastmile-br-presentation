@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 GOLDEN_PATH = Path(__file__).resolve().parents[1] / "golden" / "gs-app-v0.1.jsonl"
-DATASET_VERSION = "GS-APP v0.1 (DRAFT_UNREVIEWED)"
+DATASET_VERSION = "GS-APP v0.1 (REVIEWED 2026-12-14)"
 OUTCOMES = ("ANSWER", "ABSTAIN", "BLOCK")
 REQUIRED_KEYS = {
     "id",
