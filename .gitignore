@@ -160,3 +160,8 @@ vite.config.ts.timestamp-*
 anything2explainer/
 visual-explainer/
 
+
+# Python
+__pycache__/
+*.pyc
+
