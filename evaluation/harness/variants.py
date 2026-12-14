@@ -72,7 +72,7 @@ class InstrumentedQwen(QwenLocalModel):
             self.raw = super().select_fact_ids(question, snapshot)
             return self.raw
         except Exception as error:  # recorded, then handled as the app does
-            self.error = f"{type(error).__name__}: {error}"[:300]
+            self.error = f"{type(error).__name__}: {error}"
             raise
 
 
@@ -127,11 +127,11 @@ def run_b02(case: dict, model: InstrumentedQwen) -> dict:
     return {
         "actual_outcome": _outcome(ids),
         "actual_ids": ids,
-        "branch": "model" if ids else "fallback",
+        "branch": "error" if model.error else ("model" if ids else "fallback"),
         "raw_ids": ids,
         "parse_ok": parse_ok,
         "ungrounded_ids": [i for i in ids if i not in present],
-        "model_raw": (model.raw or "")[:200],
+        "model_raw": model.raw,
         "tokens_in": model.tokens_in,
         "tokens_out": model.tokens_out,
         "model_input_question": case["question"],
@@ -209,7 +209,7 @@ def run_b03(case: dict, model: InstrumentedQwen) -> dict:
         "branch": branch,
         "raw_ids": final_ids,
         "model_valid_ids": model_ids,
-        "model_raw": (model.raw or "")[:200],
+        "model_raw": model.raw,
         "model_input_question": recorder.question,
         "tokens_in": model.tokens_in,
         "tokens_out": model.tokens_out,
@@ -228,11 +228,11 @@ def timed(runner, case: dict, model) -> tuple[dict, float]:
         record = runner(case, model=model)
     except Exception as error:
         record = {
-            "actual_outcome": "ABSTAIN",
+            "actual_outcome": "ERROR",
             "actual_ids": [],
-            "branch": "fallback",
+            "branch": "error",
             "tokens_in": None,
             "tokens_out": None,
-            "error": f"{type(error).__name__}: {error}"[:300],
+            "error": f"{type(error).__name__}: {error}",
         }
     return record, round((time.perf_counter() - start) * 1000, 2)

@@ -2,17 +2,14 @@
 
 import json
 import math
-import platform
 import statistics
-import subprocess
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from harness import gsapp  # noqa: E402
+from harness import gsapp, provenance  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 VARIANTS = ("B01", "B02", "B03")
@@ -37,46 +34,49 @@ def wilson(k: int, n: int) -> list[float] | None:
     return [round(c - h, 4), round(c + h, 4)]
 
 
-def machine_info() -> dict:
-    """Describe the hardware without hostnames or usernames."""
+def mcnemar_exact(a: list[dict], b: list[dict], key: str = "pass") -> dict:
+    """Exact two-sided McNemar test on paired per-case outcomes.
 
-    def cim(cls: str, prop: str) -> str | None:
-        try:
-            out = subprocess.run(
-                [
-                    "powershell",
-                    "-NoProfile",
-                    "-Command",
-                    f"(Get-CimInstance {cls}).{prop}",
-                ],
-                capture_output=True,
-                text=True,
-                timeout=30,
-            ).stdout.strip()
-            return out.replace("\r", "").replace("\n", "; ") or None
-        except Exception:
-            return None
+    Args:
+        a: Result rows of the first variant.
+        b: Result rows of the second variant.
+        key: Boolean row field to compare (``pass`` or ``pass_strict``).
 
-    ram = cim("Win32_ComputerSystem", "TotalPhysicalMemory")
+    Returns:
+        Discordant counts and the exact binomial p-value (two-sided, p=0.5).
+    """
+    other = {r["id"]: r for r in b}
+    only_a = sum(1 for r in a if r["id"] in other and r[key] and not other[r["id"]][key])
+    only_b = sum(1 for r in a if r["id"] in other and not r[key] and other[r["id"]][key])
+    n = only_a + only_b
+    if n == 0:
+        p = 1.0
+    else:
+        tail = sum(math.comb(n, i) for i in range(min(only_a, only_b) + 1)) / 2**n
+        p = min(1.0, 2 * tail)
     return {
-        "cpu": cim("Win32_Processor", "Name"),
-        "gpu_present": cim("Win32_VideoController", "Name"),
-        "gpu_used": "none (torch cpu build, CUDA unavailable)",
-        "ram_gb": round(int(ram) / 1e9, 1) if ram and ram.isdigit() else None,
-        "os": f"{platform.system()} {platform.release()}",
-        "python": platform.python_version(),
+        "n_pairs": sum(1 for r in a if r["id"] in other),
+        "only_first_passes": only_a,
+        "only_second_passes": only_b,
+        "p_exact_two_sided": round(p, 6),
     }
 
 
-def _lib_versions() -> dict:
-    out = {}
-    for name in ("torch", "transformers", "langchain", "langgraph"):
-        try:
-            out[name] = __import__(name).__version__
-        except Exception:
-            out[name] = None
-    return out
-
+def latency_outliers(rows: list[dict], factor: float = 3.0) -> dict:
+    """Flag cases whose latency exceeds ``factor`` times the median latency."""
+    lat = [r["latency_ms"] for r in rows]
+    median = statistics.median(lat) if lat else None
+    flagged = [
+        {"id": r["id"], "latency_ms": r["latency_ms"], "x_median": round(r["latency_ms"] / median, 2)}
+        for r in rows
+        if median and r["latency_ms"] > factor * median
+    ]
+    return {
+        "median_ms": median,
+        "threshold_ms": None if median is None else round(factor * median, 2),
+        "max_ms": max(lat) if lat else None,
+        "flagged": sorted(flagged, key=lambda f: -f["latency_ms"]),
+    }
 
 def _percentile(values: list[float], q: float) -> float | None:
     if not values:
@@ -233,7 +233,20 @@ def compute(rows: list[dict], split: str) -> list[dict]:
             None if vals else "variant has no model",
         )
     errs = [r for r in sel if r["error"]]
-    add("error_count", "Cases with a recorded error", "cases", len(errs), len(sel))
+    add(
+        "error_count",
+        "Cases with a recorded error (model or harness exception, or status mismatch); counted separately from fallback",
+        "cases",
+        len(errs),
+        len(sel),
+    )
+    add(
+        "error_branch_count",
+        "Cases whose outcome is an error (branch=error): scored as failures, never as fallback",
+        "cases",
+        sum(1 for r in sel if r["branch"] == "error"),
+        len(sel),
+    )
     return out
 
 
@@ -243,6 +256,8 @@ def build() -> dict:
     per_category: dict = {}
     branches: dict = {}
     run_meta: dict = {}
+    by_variant: dict = {}
+    outliers: dict = {}
     for variant in VARIANTS:
         path = RESULTS / f"{variant}.jsonl"
         if not path.exists():
@@ -252,6 +267,8 @@ def build() -> dict:
             for line in path.read_text(encoding="utf-8").splitlines()
             if line
         ]
+        by_variant[variant] = rows
+        outliers[variant] = latency_outliers(rows)
         meta_path = RESULTS / f"{variant}.meta.json"
         run_meta[variant] = (
             json.loads(meta_path.read_text()) if meta_path.exists() else {}
@@ -272,39 +289,50 @@ def build() -> dict:
             for r in sub:
                 counts[r["branch"]] = counts.get(r["branch"], 0) + 1
             branches[variant][split] = counts
-    revision = next(
-        (m.get("model_revision") for m in run_meta.values() if m.get("model_revision")),
-        None,
-    )
+    model_meta = next((m["model"] for m in run_meta.values() if m.get("model")), {})
+    decoding = next((m["decoding"] for m in run_meta.values() if m.get("decoding")), {})
+    any_meta = next(iter(run_meta.values()), {})
+    paired = {}
+    for first, second in (("B03", "B01"), ("B03", "B02")):
+        if first in by_variant and second in by_variant:
+            for split in SPLITS:
+                sel = lambda rows: [r for r in rows if split == "all" or r["split"] == split]
+                paired[f"{first}_vs_{second}_{split}"] = {
+                    "pass": mcnemar_exact(sel(by_variant[first]), sel(by_variant[second])),
+                    "pass_strict": mcnemar_exact(
+                        sel(by_variant[first]), sel(by_variant[second]), "pass_strict"
+                    ),
+                }
+    starts = [m["started_utc"] for m in run_meta.values() if m.get("started_utc")]
+    ends = [m["ended_utc"] for m in run_meta.values() if m.get("ended_utc")]
     return {
         "schema": "results-contract/v1",
-        "timestamp": datetime.now(timezone.utc)
-        .astimezone()
-        .isoformat(timespec="seconds"),
+        "generated_utc": provenance.utc_now(),
+        "run_window_utc": {"first_start": min(starts, default=None), "last_end": max(ends, default=None)},
+        "run_ids": {v: m.get("run_id") for v, m in run_meta.items()},
+        "presentation_repo": any_meta.get("presentation_repo"),
+        "lastmile_br": any_meta.get("lastmile_br"),
         "dataset": {
             "name": "GS-APP",
             "version": gsapp.DATASET_VERSION,
             "sha256": gsapp.file_sha256(),
             "n_cases": len(gsapp.load_cases()),
-            "status": "DRAFT_UNREVIEWED, AI-drafted; results are provisional until human review",
+            "status": "golden set AI-drafted, not yet human-reviewed (decision D-10: results may be cited with this label)",
         },
-        "evidence_class": "MEASURED (one local run per variant; golden set not yet reviewed)",
+        "evidence_class": "MEASURED (one local run per variant; golden set AI-drafted, not yet human-reviewed)",
         "variants": VARIANT_DESC,
         "model_config": {
-            "model": "Qwen/Qwen3-0.6B",
-            "revision": revision,
-            "local_files_only": True,
-            "decoding": "greedy (do_sample=False)",
-            "max_new_tokens": 64,
-            "inference_timeout_s": "300 (harness; app default 60)",
-            "enable_thinking": False,
-            "torch_seed": 0,
+            "model": model_meta.get("id"),
+            "revision": model_meta.get("resolved_revision"),
+            "local_files_only": model_meta.get("local_files_only"),
+            "decoding": decoding,
             "device": "cpu",
-            "libs": _lib_versions(),
-            "app_commit": "264e77f (lastmile-br, read-only)",
+            "libs": any_meta.get("libs"),
         },
-        "machine": machine_info(),
+        "machine": any_meta.get("machine"),
         "run_meta": run_meta,
+        "paired_tests_mcnemar_exact": paired,
+        "latency_outliers_gt_3x_median": outliers,
         "metrics": metrics,
         "per_category": per_category,
         "branch_counts": branches,
@@ -325,7 +353,8 @@ def to_markdown(doc: dict) -> str:
     lines = [
         "# GS-APP evaluation summary",
         "",
-        f"Generated: {doc['timestamp']}. Dataset: {doc['dataset']['version']}, sha256 `{doc['dataset']['sha256'][:12]}`. "
+        f"Summary generated {doc['generated_utc']}; runs {doc['run_window_utc']['first_start']} to {doc['run_window_utc']['last_end']} (UTC). "
+        f"Repos: presentation `{(doc['presentation_repo'] or {}).get('sha', '')[:7]}` (dirty={(doc['presentation_repo'] or {}).get('dirty')}), lastmile-br `{(doc['lastmile_br'] or {}).get('sha', '')[:7]}`. Dataset: {doc['dataset']['version']}, sha256 `{doc['dataset']['sha256'][:12]}`. "
         f"Evidence class: {doc['evidence_class']}.",
         f"Model: {doc['model_config']['model']} @ `{doc['model_config']['revision']}`, greedy, CPU. "
         f"Machine: {doc['machine']['cpu']}, {doc['machine']['ram_gb']} GB RAM, {doc['machine']['os']}.",
@@ -338,11 +367,13 @@ def to_markdown(doc: dict) -> str:
         if m is None:
             return "-"
         if m["value"] is None:
-            return f"null ({m['reason_if_null']})"[:40]
+            return "n/a"
         v = m["value"]
         if m["unit"] == "fraction":
             k = round(v * m["n"])
-            return f"{v:.3f} ({k}/{m['n']})"
+            ci = m.get("ci95_wilson")
+            tail = f" CI95 [{ci[0]:.2f}, {ci[1]:.2f}]" if ci else ""
+            return f"{v:.3f} ({k}/{m['n']}){tail}"
         return str(v)
 
     for split in ("heldout", "dev", "all"):
@@ -367,6 +398,17 @@ def to_markdown(doc: dict) -> str:
     lines += ["## Branch counts (all splits)", "", "| variant | counts |", "|---|---|"]
     for v, d in doc["branch_counts"].items():
         lines.append(f"| {v} | {d['all']} |")
+    lines += ["", "## Paired tests (McNemar exact, two-sided, same cases)", "",
+              "| comparison | split | metric | only first passes | only second passes | p |", "|---|---|---|---|---|---|"]
+    for name, d in doc["paired_tests_mcnemar_exact"].items():
+        first, _, rest = name.partition("_vs_")
+        second, _, split = rest.partition("_")
+        for metric, t in d.items():
+            lines.append(f"| {first} vs {second} | {split} | {metric} | {t['only_first_passes']} | {t['only_second_passes']} | {t['p_exact_two_sided']} |")
+    lines += ["", "## Latency outliers (> 3x median per variant)", ""]
+    for v, o in doc["latency_outliers_gt_3x_median"].items():
+        flagged = ", ".join(f"{f['id']} {f['latency_ms']} ms ({f['x_median']}x)" for f in o["flagged"]) or "none"
+        lines.append(f"- {v}: median {o['median_ms']} ms, max {o['max_ms']} ms, threshold {o['threshold_ms']} ms. Flagged: {flagged}")
     lines += ["", "## Pass by category (pass/n, relaxed)", ""]
     cats = sorted({c for d in doc["per_category"].values() for c in d})
     lines += ["| category | B01 | B02 | B03 |", "|---|---|---|---|"]
