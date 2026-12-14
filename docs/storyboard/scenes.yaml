@@ -1,0 +1,263 @@
+# G03 storyboard - machine-readable. Status: DRAFT, pending human storyboard gate (G03).
+# Human-readable version with full speaker notes: docs/storyboard/storyboard.md
+# Evidence IDs reference docs/evidence/registry.yaml. "UNVERIFIED-PLACEHOLDER" marks a slot with no valid evidence yet.
+# Tech default follows ADR 0001 / X25: CSS + SVG + native Open Slide steps. "motion" and "remotion_player"
+# appear only as "preferred_if_D01_approved"; every scene has a fallback with no new deps.
+meta:
+  talk: LastMile - iFood GenAI 2027 AI Engineer interview
+  language: pt-BR (English technical terms)
+  progression: presenter-controlled (keyboard steps); no TTS; no MP4; speaker notes replace narration
+  methodology: anything2explainer concepts only (PolyForm NC; no code copied; ADR 0005)
+  total_minutes: 18.75
+  target_range_minutes: [15, 20]
+  weights_target: {product_research: 0.20, se: 0.25, ai_eng_eval: 0.40, contribution_lessons: 0.15}
+  weights_planned: {product_research: 0.21, se: 0.28, ai_eng_eval: 0.39, contribution_lessons: 0.12}
+  pilot_scene: S09
+  canvas: 1920x1080
+  palette_ref: docs/discovery/D15.md (red-500 #ea1d2c, ink-900 #101010, money-500 #18a868); class badges own a neutral palette, never brand red
+  badge_rule: every number/claim on screen carries a class badge (IMPLEMENTED|VERIFIED|MEASURED|RESEARCH|SIMULATED|PROPOSED|UNVERIFIED) and a domain tag (APP|RESEARCH|DATASET|EVAL|V2)
+  pending_decisions: [D-01 deps, D-02 golden 20 vs 60, D-03 iframe vs tab, D-05 V2 line, D-06 Qwen mode, D-07 run harness, D-08 commit deck]
+
+chapters:
+  - {id: CH01, title: "Contexto e definição do problema", scenes: [S01, S02]}
+  - {id: CH02, title: "Abordagem e solução técnica", scenes: [S03, S04, S05]}
+  - {id: CH03, title: "Implementação e desafios", scenes: [S06, S07, S08, S09]}
+  - {id: CH04, title: "Métricas e resultados", scenes: [S10, S11, S12]}
+  - {id: CH05, title: "Aprendizados e próximos passos", scenes: [S13, S14]}
+
+scenes:
+  - id: S01
+    chapter: CH01
+    title: "Propósito do LastMile"
+    concept: "LastMile ataca o tempo improdutivo do entregador no último trecho, não o roteamento."
+    question: "Qual problema de engenharia justifica um assistente para o entregador?"
+    evidence: [EV-D05-001, EV-D05-013, EV-D01-001]
+    composition: "Linha única horizontal: restaurante -> rota -> portaria -> cliente; o trecho final acende em vermelho. Título à esquerda, 1 frase de propósito."
+    states: ["1 linha da entrega completa (neutra)", "2 zoom no último trecho, rótulo 'tempo improdutivo por turno'", "3 frase de propósito + badges APP/RESEARCH"]
+    motion: [establish, draw-on, focus-pull, settle]
+    tech: svg+css
+    tech_preferred_if_D01: svg+css
+    minutes: 1.0
+    contribution: "Definição do problema e escopo do produto (pesquisa + app)."
+    appendix: [A01, A02]
+    pdf_state: 3
+  - id: S02
+    chapter: CH01
+    title: "Problemas do entregador, pesquisa e evidência"
+    concept: "Problema sustentado por fontes públicas com universo rotulado; lacunas declaradas."
+    question: "Que evidência existe, de qual universo, e o que é desconhecido?"
+    evidence: [EV-D05-001, EV-D05-013, EV-D05-009, EV-D05-019, EV-D05-024, EV-D07-018]
+    composition: "Grid 3 colunas: Medido (SIDRA 32,0% multi-app) | Contexto (PNAD 376 mil, todos os papéis) | Desconhecido (tempo de portaria, baseline D30). Nunca 278 mil e 376 mil no mesmo cartão."
+    states: ["1 card MEASURED 32,0% com fonte", "2 card RESEARCH 376 mil com rótulo de universo", "3 coluna 'indisponível' acende (cinza tracejado)", "4 síntese: 3 dores priorizadas"]
+    motion: [stagger-in, count-up (somente números MEASURED), dim-others, settle]
+    tech: css
+    tech_preferred_if_D01: react+motion
+    minutes: 1.75
+    contribution: "Desk research e consolidação de evidência (lastmile-research@85c5840)."
+    appendix: [A01, A02, A05]
+    pdf_state: 4
+  - id: S03
+    chapter: CH02
+    title: "Alternativas, hipóteses e decisões"
+    concept: "Escolhemos um LLM pequeno que só seleciona fatos, atrás de templates, em vez de geração livre ou RAG."
+    question: "Por que não RAG nem geração livre?"
+    evidence: [EV-D02-001, EV-D02-018, EV-D02-028, EV-D07-014, EV-D11-004]
+    composition: "Matriz de decisão 3x3: opções (keyword rules | LLM livre | LLM seleciona fact IDs + template) x critérios (risco de alucinação, custo local, auditabilidade). Opção escolhida recebe contorno."
+    states: ["1 três opções neutras", "2 critérios revelados linha a linha", "3 opções descartadas recuam (dim), escolhida fica", "4 hipóteses H1..H3 como PROPOSED"]
+    motion: [reveal-row, dim-others, emphasis-outline]
+    tech: css
+    tech_preferred_if_D01: react+motion
+    minutes: 1.0
+    contribution: "Decisão de design do assistente (grounded fact selection)."
+    appendix: [A08, A09, A10]
+    pdf_state: 4
+  - id: S04
+    chapter: CH02
+    title: "Arquitetura e fronteiras de domínio"
+    concept: "Modular monolith: 4 serviços, 1 composition root, sem imports cruzados; invariantes declaradas em ADL."
+    question: "Como as fronteiras são declaradas e verificáveis?"
+    evidence: [EV-D01-001, EV-D01-006, EV-D01-008, EV-D12-101, EV-D12-102, EV-D12-104, EV-D12-105, EV-D12-106]
+    composition: "Diagrama SVG derivado de docs/architecture/lastmile.as-built.adl.yaml: caixa courier_api com users/delivery/gamification/assistant + shared; stores ao lado; setas permitidas verdes, aresta proibida tracejada com X."
+    states: ["1 deployable único", "2 4 componentes + shared", "3 stores e ownership", "4 aresta proibida delivery->gamification aparece e é barrada (fitness function, run UNVERIFIED)", "5 badge '16 ops / 4 OpenAPI'"]
+    motion: [build-up, draw-on edges, block (forbidden edge), settle]
+    tech: svg
+    tech_preferred_if_D01: svg+react+motion
+    minutes: 1.25
+    contribution: "Desenho da arquitetura e ADL."
+    appendix: [A06, A07, A08]
+    pdf_state: 5
+  - id: S05
+    chapter: CH02
+    title: "Engenharia de dados e linhagem"
+    concept: "Pipeline determinístico (seed 42) Kaggle -> 378.843 entregas -> sinais sintéticos rotulados como sintéticos."
+    question: "De onde vem cada dado e o que é real vs simulado?"
+    evidence: [EV-D04-005, EV-D04-007, EV-D04-017, EV-D04-021, EV-D04-025, EV-D04-028, EV-D06-002, EV-D06-003]
+    composition: "Lineage DAG horizontal: fonte Kaggle -> 12 estágios -> saídas (entregas MEASURED, eventos GPS 2 pontos SIMULATED, chats Faker SIMULATED). Faixa inferior: dataset de pesquisa v1.0.0 separado."
+    states: ["1 fonte", "2 estágios (contador 28/28 checks)", "3 saídas com badge SIMULATED", "4 faixa research dataset (validator + 7 tests VERIFIED)", "5 'lacunas': sem validação distribucional"]
+    motion: [flow (particles along edges, CSS), stagger-in, badge-stamp]
+    tech: svg+css
+    tech_preferred_if_D01: remotion_player (fluxo em loop) ou svg+css
+    minutes: 1.25
+    contribution: "Pipeline de dados e geração sintética."
+    appendix: [A03, A04, A05]
+    pdf_state: 5
+  - id: S06
+    chapter: CH03
+    title: "Workflow de AI Software Engineering"
+    concept: "Spec-driven: intent -> spec (OpenSpec) -> agente -> revisão humana -> verificação; camadas de verificação 3-4 ausentes declaradas."
+    question: "Como agentes foram orquestrados com controle humano?"
+    evidence: [EV-D01-030, EV-D14-001, EV-D14-003, EV-D14-016, EV-D14-021, EV-D11-002, EV-D11-005]
+    composition: "Loop circular em 5 nós; cada nó com artefato real (openspec/changes, trailers de commit). Nó 'verificação' meio preenchido + selo 'ausente'."
+    states: ["1 loop vazio", "2 nós preenchidos em sequência", "3 contagens git (22 commits, 9 com trailer Claude) MEASURED", "4 gap: checkbox != verificação"]
+    motion: [orbit-build, stagger-in, gap-highlight]
+    tech: svg+css
+    tech_preferred_if_D01: svg+react+motion
+    minutes: 1.25
+    contribution: "Orquestração dos agentes e revisão."
+    appendix: [A19, A21]
+    pdf_state: 4
+  - id: S07
+    chapter: CH03
+    title: "Skills, ferramentas e contribuição individual"
+    concept: "Separar o que eu decidi/revisei do que ferramentas geraram, com proveniência."
+    question: "O que foi contribuição minha e o que foi ferramenta?"
+    evidence: [EV-D14-003, EV-D14-005, EV-D14-010, EV-D14-025, EV-D09-009, EV-D09-018, EV-D09-014]
+    composition: "Tabela 2 colunas (Eu decidi | Ferramenta executou) + faixa inferior com registro de skills (usada / instalada só)."
+    states: ["1 coluna 'eu'", "2 coluna 'ferramenta'", "3 skills: 72 instaladas, 1 executada", "4 RTK rotulado 'estimativa bytes/4'"]
+    motion: [split-reveal, stagger-in]
+    tech: css
+    tech_preferred_if_D01: css
+    minutes: 1.0
+    contribution: "Núcleo desta cena."
+    appendix: [A18, A19, A21]
+    pdf_state: 4
+  - id: S08
+    chapter: CH03
+    title: "Pipeline de IA, modelos e grounding"
+    concept: "Snapshot de 3 campos -> Qwen3-0.6B local escolhe fact IDs -> template renderiza. Não é RAG."
+    question: "Onde exatamente o modelo atua e onde ele não atua?"
+    evidence: [EV-D02-001, EV-D02-009, EV-D02-013, EV-D02-018, EV-D02-028, EV-D02-031, EV-D01-028]
+    composition: "Pipeline horizontal: pergunta -> snapshot -> [modelo: fact IDs] -> template -> resposta. Caixa do modelo pequena de propósito; rótulo 'sem retriever, sem embeddings'."
+    states: ["1 pergunta do entregador", "2 snapshot de fatos", "3 modelo emite IDs (exemplo ilustrativo, não run real)", "4 template renderiza", "5 nota: revisão do modelo não pinada; default-on no código"]
+    motion: [token-travel, focus-pull, label-callout]
+    tech: react+css
+    tech_preferred_if_D01: react+motion
+    minutes: 1.5
+    contribution: "Desenho do pipeline e grounding."
+    appendix: [A09, A10, A11]
+    pdf_state: 5
+  - id: S09
+    chapter: CH03
+    title: "Structured outputs, guardrails e fallback"
+    concept: "Cada resposta passa por uma escada determinística: guardrail -> schema -> modelo -> fallback keyword; o ramo que respondeu é registrado."
+    question: "O que acontece quando o modelo falha, alucina ou é atacado?"
+    evidence: [EV-D02-024, EV-D01-029, EV-D03-007, EV-D02-013, EV-D02-044]
+    composition: "Escada vertical com 4 degraus; 3 entradas de exemplo (normal, jailbreak, saída inválida) descem e param em degraus diferentes. Painel lateral: 'ramo = ...'."
+    states: ["1 escada vazia", "2 entrada normal -> modelo -> template", "3 jailbreak -> barrada no regex (2 famílias)", "4 saída fora do schema -> fallback keyword", "5 painel: métricas de qualidade 'indisponível'"]
+    motion: [drop-through, block, reroute, settle]
+    tech: react+css
+    tech_preferred_if_D01: react+motion
+    minutes: 1.75
+    contribution: "Guardrails e design de fallback."
+    appendix: [A12, A13, A17]
+    pdf_state: 5
+  - id: S10
+    chapter: CH04
+    title: "Arquitetura e metodologia de avaliação"
+    concept: "L01-L06 com evaluator code-based primeiro; judge só após validação (kappa, TPR/TNR); decisão pelo limite inferior do CI."
+    question: "Como avaliar um assistente sem métricas inventadas?"
+    evidence: [EV-D13-021, EV-D06-009, EV-D07-031, EV-D04-025, EV-D06-002, EV-D06-003]
+    composition: "Pilha de 6 níveis L01..L06; cada nível com status (ALREADY_MEASURED / EXECUTABLE / BLOCKED). Lateral: Analyze -> Measure -> Improve."
+    states: ["1 pilha L01-L06", "2 L01 parcial medido", "3 L02/L05/L06 BLOCKED", "4 protocolo do judge", "5 golden set 20 casos (10 dev / 10 held-out)"]
+    motion: [stack-build, status-stamp, dim-others]
+    tech: css
+    tech_preferred_if_D01: react+motion
+    minutes: 1.5
+    contribution: "Plano de avaliação (docs/evaluation/plan.md, PROPOSED)."
+    appendix: [A14, A15]
+    pdf_state: 5
+  - id: S11
+    chapter: CH04
+    title: "Benchmarks, resultados e análise de falhas"
+    concept: "B01 keyword vs B02 modelo cru vs B03 pipeline completo, mesmas condições; resultados só se o harness rodar."
+    question: "O pipeline completo é melhor que as baselines, e onde falha?"
+    evidence: [EV-D02-044, EV-D03-007, EV-D03-004, EV-D03-017, UNVERIFIED-PLACEHOLDER:harness-results]
+    composition: "3 colunas de benchmark; células de métrica mostram valor ou 'indisponível' (D-07). Abaixo: taxonomia de falhas (PII cache, jailbreak não coberto)."
+    states: ["1 condições controladas", "2 células (valor ou 'indisponível')", "3 falha representativa", "4 melhoria proposta"]
+    motion: [column-reveal, placeholder-shimmer (somente se indisponível), focus-pull]
+    tech: css
+    tech_preferred_if_D01: react+motion
+    minutes: 1.5
+    contribution: "Desenho dos benchmarks e análise de falhas."
+    appendix: [A15, A16, A17]
+    pdf_state: 3
+  - id: S12
+    chapter: CH04
+    title: "Avaliação de negócio S01 vs S05"
+    concept: "D30 é métrica PROPOSED; S01 vs S05 é simulação de pacote inteiro; efeito não atribuível; desenho de experimento, não resultado."
+    question: "Como provar impacto de negócio sem baseline?"
+    evidence: [EV-D07-001, EV-D07-009, EV-D07-013, EV-D07-014, EV-D07-016, EV-D07-017, EV-D07-018]
+    composition: "Dois cenários lado a lado S01 | S05 com badge SIMULATED; seta de efeito com '?' ; caixa inferior: desenho do piloto (critérios ainda não definidos)."
+    states: ["1 S01 e S05", "2 diferença de regra de recompensa (simulação diverge da política targeted)", "3 '?' efeito não atribuível", "4 desenho do piloto PROPOSED"]
+    motion: [split-reveal, question-pulse, settle]
+    tech: svg+css
+    tech_preferred_if_D01: react+motion
+    minutes: 1.25
+    contribution: "Desenho da métrica e do experimento."
+    appendix: [A05, A15]
+    pdf_state: 4
+  - id: S13
+    chapter: CH05
+    title: "Aprendizados, limitações, contribuição e futuro"
+    concept: "O que foi provado, o que não foi, e o próximo passo de maior valor (rodar o harness)."
+    question: "O que eu faria diferente e o que vem a seguir?"
+    evidence: [EV-D03-017, EV-D02-044, EV-D08-004, EV-D08-005, EV-D07-018]
+    composition: "3 listas: Provado | Não provado | Próximo. V2 como uma linha PROPOSED ou omitido (D-05)."
+    states: ["1 provado", "2 não provado", "3 próximos passos", "4 (opcional) linha V2 PROPOSED"]
+    motion: [stagger-in, settle]
+    tech: css
+    tech_preferred_if_D01: css
+    minutes: 1.25
+    contribution: "Síntese pessoal."
+    appendix: [A21, A22]
+    pdf_state: 3
+  - id: S14
+    chapter: CH05
+    title: "Demo ao vivo da aplicação"
+    concept: "App real (mock_api + frontend) mostrando uma pergunta passando pela escada da S09."
+    question: "Funciona fora dos slides?"
+    evidence: [EV-D15-038, EV-D01-028, EV-D01-001]
+    composition: "Frame único em tela cheia (iframe somente aqui, após header check). Barra de modo: AO VIVO | FIXTURE | CAPTURA."
+    states: ["1 header check / escolha de modo", "2 fluxo de entrega", "3 pergunta ao assistente", "4 fallback: nova aba -> screenshot estático rotulado 'captura'"]
+    motion: [cut (sem animação sobre o app)]
+    tech: iframe (fallback new-tab, then static screenshot)
+    tech_preferred_if_D01: iframe
+    minutes: 1.5
+    contribution: "Aplicação construída."
+    appendix: [A07]
+    pdf_state: "4 (screenshot rotulado)"
+
+appendix:
+  - {id: A01, title: "Metodologia de pesquisa", from: [S01, S02]}
+  - {id: A02, title: "Fontes de pesquisa", from: [S01, S02]}
+  - {id: A03, title: "Inventário de datasets", from: [S05]}
+  - {id: A04, title: "Linhagem de dados", from: [S05]}
+  - {id: A05, title: "Lacunas de dados", from: [S02, S05, S12]}
+  - {id: A06, title: "Modelo de domínio", from: [S04]}
+  - {id: A07, title: "Contratos de API", from: [S04, S14]}
+  - {id: A08, title: "Decisões arquiteturais (ADRs, ADL, fitness functions)", from: [S03, S04]}
+  - {id: A09, title: "Seleção de modelo", from: [S03, S08]}
+  - {id: A10, title: "Prompt engineering", from: [S03, S08]}
+  - {id: A11, title: "Context engineering", from: [S08]}
+  - {id: A12, title: "Schemas de structured output", from: [S09]}
+  - {id: A13, title: "Guardrails", from: [S09]}
+  - {id: A14, title: "Metodologia de avaliação", from: [S10]}
+  - {id: A15, title: "Configurações de benchmark", from: [S10, S11, S12]}
+  - {id: A16, title: "Resultados detalhados de avaliação", from: [S11]}
+  - {id: A17, title: "Casos de falha", from: [S09, S11]}
+  - {id: A18, title: "Registro de skills e ferramentas", from: [S07]}
+  - {id: A19, title: "Orquestração de agentes", from: [S06, S07]}
+  - {id: A20, title: "Registro de evidências", from: [all]}
+  - {id: A21, title: "Eficiência de desenvolvimento", from: [S06, S07, S13]}
+  - {id: A22, title: "Licenças de terceiros", from: [S13]}
+appendix_return: "Entrar no apêndice salva {scene_id, step}; Esc/'voltar' restaura cena e passo exatos (AC14)."

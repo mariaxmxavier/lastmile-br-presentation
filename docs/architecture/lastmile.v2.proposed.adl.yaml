@@ -1,0 +1,43 @@
+# LastMile V2 (lastmile-br-v2) PROPOSED architecture description
+# Status: PROPOSED ONLY. No design exists in any repo (D08).
+# Source: mariaxmxavier/lastmile-br-v2 @ main, SHA 2adc1bb6c8e66f604f05605c80d5261234cbcaffcac934223c571fd1efedbe3e (single "Initial commit", 2026-12-11).
+# Tracked files: README.md (one-line product description), LICENSE (MIT), .gitignore (Python template).
+# Do not present any component below as a commitment. Use as a labelled one-liner or omit from the deck.
+
+schema: lastmile.v2.proposed.adl/v1
+status_class: PROPOSED
+
+source:
+  repo: mariaxmxavier/lastmile-br-v2
+  branch: main
+  sha: 2adc1bb6c8e66f604f05605c80d5261234cbcaffcac934223c571fd1efedbe3e
+  evidence: [EV-D08-001, EV-D08-002, EV-D08-004, EV-D08-005, EV-D08-008]
+  code_present: false
+  specs_present: false
+  issues_prs_actions: "0 issues, 0 PRs, 0 Actions runs"
+  wiki: "enabled, not reachable (EV-D08-010)"
+
+stated_intent:      # from README.md line 1 only (EV-D08-004)
+  summary: "AI-powered last-mile delivery platform"
+  stated_capabilities: [courier assistance, gamification, AI evaluation]
+  class: PROPOSED
+
+relation_to_as_built:
+  relation: UNDEFINED          # rewrite, extension or separate product: unknown (D08 open question 1)
+  carry_over_candidates: UNKNOWN   # mock_api composition, per-service stores or contracts: unknown (D01 open question 4)
+
+proposed_components: []         # none defined in any source; do not invent
+
+proposed_boundaries_needed_before_build:
+  - "component list and layer rules"
+  - "relation to lastmile-br (rewrite, extension or separate)"
+  - "data ownership per store"
+  - "model integration point and evaluation harness"
+  - "gamification mechanics and data model"
+
+metrics:
+  all: unavailable          # no V2 targets or results exist (D08 gap)
+
+deck_guidance:
+  allowed_text: "V2 (proposed): AI-powered last-mile platform; design not yet published"
+  forbidden: ["any V2 architecture diagram", "any V2 metric or target shown as result", "claims that V2 replaces lastmile-br components"]

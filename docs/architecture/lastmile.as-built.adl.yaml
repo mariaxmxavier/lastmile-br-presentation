@@ -1,0 +1,149 @@
+# LastMile (lastmile-br) AS-BUILT architecture description
+# Scope: what the code at lastmile-br@264e77f implements, per evidence only.
+# Class labels: IMPLEMENTED = present in code; VERIFIED = confirmed by a run; UNVERIFIED = not run or not confirmed.
+# Read-only source. No tests were executed for this description. No metrics.
+# Evidence IDs refer to docs/discovery/D01..D15.md in lastmile-br-presentation.
+
+schema: lastmile.as-built.adl/v1
+status_class: IMPLEMENTED          # default unless an item says otherwise
+
+source:
+  repo: lastmile-br               # F:/repos/ifood/lastmile-br (read-only)
+  head: 264e77f
+  ledger_base_note: "openspec ledger BASE is 12045c39; differs from HEAD (D11 contradiction). Not resolved."
+  runs_performed: none            # no tests, no servers, no openspec validate
+  discovery_refs: [EV-D01-001, EV-D01-008, EV-D12-101, EV-D12-106]
+
+architecture_style:
+  declared: modular_monolith      # openspec/courier-runtime.adl.yaml:1-8 (EV-D01-001, EV-D12-101)
+  deployable_count: 1
+  note: "ADL declares one deployable (courier_api). Four services are logical components inside it, not separate processes."
+
+deployables:
+  - id: courier_api
+    kind: fastapi_process
+    composition_root: services/mock_api/src/mock_api/app.py   # app.py:360-364 (EV-D01-001)
+    listen: "port 8000"           # default; see conflict C-PORT
+    mounts: [users, delivery, gamification, assistant]         # EV-D01-001
+    cross_service_ports: services/mock_api/ports.py            # EV-D01-001 (ports.py read to line 60 only)
+    cors:
+      allowed_origins: "single origin from env LASTMILE_FRONTEND_ORIGIN, default http://localhost:3000"  # app.py:299-308 (EV-D15-012)
+      methods_headers: "all"
+      exposes: [X-Request-ID]
+    auth: "any non-empty bearer accepted (mock)"                 # EV-D01-008
+    demo_routes: "/demo/v1.0/reset only when LASTMILE_DEMO=1; outside OpenAPI contracts"  # EV-D01-008 note
+
+components:
+  - id: users
+    path: services/users/src/users
+    layers: [domain, service_layer, adapters, entrypoints, database]
+    contract: services/users/contract/openapi.yaml             # OpenAPI 3.1.0, v1.0.0
+    operations: 1
+    stores:
+      - {kind: sqlite, name: users, owner: users}
+    class: IMPLEMENTED
+
+  - id: delivery
+    path: services/delivery/src/delivery
+    layers: [domain, service_layer, adapters, entrypoints, database]
+    contract: services/delivery/contract/openapi.yaml
+    operations: 7
+    domain_rules:
+      - "route status transitions ACCEPTED -> ARRIVED_STORE -> PICKED_UP -> DELIVERED"   # domain/rules.py:14-46 (EV-D01-016)
+    stores:
+      - {kind: sqlite, name: delivery (incl. gps_outbox), owner: delivery}
+      - {kind: tinydb, name: "gps_events, chats, route conversations", owner: delivery}
+    class: IMPLEMENTED
+
+  - id: gamification
+    path: services/gamification/src/gamification
+    layers: [domain, service_layer, adapters, entrypoints, database]
+    contract: services/gamification/contract/openapi.yaml
+    operations: 5
+    domain_rules:
+      - "fidelidade: Score 3 in >= 8 of 13 weeks; OURO 400; DIAMANTE 850"      # domain/rules.py:7-45 (EV-D01-017)
+      - "ranking multiplier 1.0 / 1.2 / 1.5; prizes by position"               # SCORE_MULTIPLIER (EV-D01-019)
+      - "rule values match PRODUCT.md textually (D01); not validated against outcomes"
+    stores:
+      - {kind: sqlite, name: gamification, owner: gamification}
+    class: IMPLEMENTED
+
+  - id: assistant
+    path: services/assistant/src/assistant   # path assumed from layout; confirm in ADL file
+    layers: [domain, service_layer, adapters, entrypoints]
+    contract: services/assistant/contract/openapi.yaml
+    operations: 3
+    model:
+      runtime: "Qwen/Qwen3-0.6B, in-process Transformers, local_files_only, greedy, max_new_tokens=64"   # adapters/qwen/local_model.py:9-27,89-112 (EV-D02-001)
+      used_by: "analyser node only: picks fact IDs from a 3-field snapshot"
+      enabled_default: "LASTMILE_ASSISTANT_QWEN default '1' (on) in mock_api app.py:218-222 (EV-D02-003); README says opt-in (C-QWEN)"
+      revision_pinned_in_code: false                                              # EV-D02-031
+      rag_retrieval_component: false                                              # no embeddings, vector index or retriever (EV-D02-018)
+      responder: "fixed templates rendered from fact IDs; model text does not reach users (EV-D02-028)"
+      guardrails: "deterministic regex plus LangChain PIIMiddleware, fail-closed (EV-D02); PIIMiddleware runtime use UNVERIFIED (EV-D01-029)"
+      prompt_json_loaded_at_runtime: false                                        # EV-D02-009
+    stores:
+      - {kind: tinydb, name: conversations, owner: assistant}
+    cors: "none (EV-D15-015)"
+    class: IMPLEMENTED
+    unverified: ["model contribution vs keyword rules (EV-D02-013)", "documented real run has no log (EV-D02-033)", "guardrail runtime path"]
+
+  - id: shared
+    kind: shared_library
+    path: services/shared           # ADL exception; package lastmile_shared
+    contents: "helpers only"       # EV-D01 summary; ADL exception (C5)
+    class: IMPLEMENTED
+
+  - id: frontend
+    kind: nextjs_client
+    path: frontend
+    versions: {next: "16.5.1", react: "19.3.1"}         # EV-D15 deps
+    api_client: frontend/src/api/client.ts
+    modes:
+      fixture: "NEXT_PUBLIC_API_BASE_URL unset; no backend"
+      live: "default http://127.0.0.1:8000 (client.ts:45)"
+    screens: [Inicio, Rotas, Rota em andamento, Ganhos, Assistente, Perfil, Missoes, simulation console, RAG explainer]   # EV-D15 (route bodies not read)
+    in_adl: false                  # ADL declares backend components only (EV-D12-113 conflict)
+    class: IMPLEMENTED
+
+allowed_dependencies:
+  - {rule: "no cross-service imports inside services/*/src", class: IMPLEMENTED, evidence: EV-D01-006, enforcement: "recursive grep; architecture test FF-01 (run UNVERIFIED)"}
+  - {rule: "domain/ has no framework or infra imports", class: IMPLEMENTED, evidence: "D01 (domain/ check)", enforcement: "not enforced by an architecture test in discovery"}
+  - {rule: "cross-service data passes through ports in mock_api/ports.py", class: IMPLEMENTED, evidence: "D01", enforcement: "unverified beyond line 60"}
+  - {rule: "frontend calls only declared contract paths", class: PROPOSED, evidence: "D12 FF-04", enforcement: "no check exists"}
+
+interfaces:
+  - {kind: http_rest, contracts: 4, operations: 16, spec: "OpenAPI 3.1.0 v1.0.0", breakdown: {users: 1, delivery: 7, gamification: 5, assistant: 3}, evidence: EV-D01-008}
+  - {kind: http_demo, path: "/demo/v1.0/reset", condition: "LASTMILE_DEMO=1", in_contract: false}
+
+data_ownership:
+  - {store: users SQLite, owner: users}
+  - {store: delivery SQLite (gps_outbox included), owner: delivery}
+  - {store: delivery TinyDB (gps_events, chats, route conversations), owner: delivery}
+  - {store: gamification SQLite, owner: gamification}
+  - {store: assistant TinyDB (conversations), owner: assistant}
+  notes:
+    - "store ownership is checked by FF-02 (literal filename match); run UNVERIFIED"
+    - "frontend holds no store"
+
+conflicts:          # as-built inconsistencies, cited for the deck; none resolved here
+  - {id: C-PORT, summary: "port 8000 used by mock_api (localhost) and services/assistant (127.0.0.1); both cannot run together", evidence: EV-D15 contradictions}
+  - {id: C-QWEN, summary: "README says Qwen opt-in; app.py:218 defaults on", evidence: "D01 C2; D02"}
+  - {id: C-ROUTES, summary: "frontend/next.config.mjs rewrites name logistics and financial services; mock_api README lists users, delivery, assistant, gamification", evidence: "D15"}
+  - {id: C-UVICORN, summary: "uvicorn 0.38.0 (services/requirements.txt) vs 0.56.0 (requirements-assistant.txt)", evidence: "D15"}
+  - {id: C-FASTAPI, summary: "fastapi 0.166.0 (requirements-assistant.txt:2) vs 0.124.4 (services/requirements.txt:1)", evidence: "EV-D02-036"}
+  - {id: C-ADL-SCOPE, summary: "architecture.mmd shows frontend flow; courier-runtime.adl.yaml has no frontend component", evidence: EV-D12-113}
+  - {id: C-DATA-SCOPE, summary: "README seed count 5 per store; seeds have 7/10/3/37", evidence: EV-D01-022}
+
+verification_status:
+  tests_collected_current_env: "265 collected, no errors (VERIFIED, EV-D03-004); no run pass/fail at HEAD"
+  architecture_tests: {file: services/mock_api/tests/test_architecture.py, status: UNVERIFIED}
+  frontend_vitest: "only money.test.ts recorded as passed (EV-D03-009)"
+  assistant_eval_metrics: unavailable
+
+metrics:
+  latency: unavailable
+  token_counts: unavailable
+  fallback_rate: unavailable
+  assistant_accuracy: unavailable
+  test_coverage: unavailable
